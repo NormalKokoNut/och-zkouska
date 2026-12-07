@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="cs" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizační chování – Testový trenažér</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .option-card {
+      transition: all 0.15s ease-in-out;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900 dark:selection:bg-indigo-900 dark:selection:text-indigo-100">
+
+  <!-- Hlavní kontejner -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+    <!-- HLAVIČKA -->
+    <header class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-6 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+            OCH
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Organizační chování – Testový trenažér
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              138 testových otázek + otevřené okruhy &amp; výpočty
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div id="save-indicator" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60">
+            <span>Uloženo v prohlížeči ✓</span>
+            <span id="save-time" class="text-emerald-600/80 dark:text-emerald-400/80 font-mono"></span>
+          </div>
+
+          <button id="theme-toggle" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer" title="Přepnout světlý/tmavý režim">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label">Tmavý režim</span>
+          </button>
+
+          <button id="reset-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-700 dark:text-red-300 transition cursor-pointer">
+            <span>↺ Resetovat postup</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Statistiky a progress bar -->
+      <div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3.5">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 px-3.5 py-2.5">
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Zvládnuto</div>
+            <div class="text-lg font-bold text-slate-900 dark:text-white mt-0.5"><span id="stat-mastered">0</span> <span class="text-sm font-normal text-slate-400">/ 138</span></div>
+          </div>
+          <div class="rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 px-3.5 py-2.5">
+            <div class="text-xs text-emerald-700 dark:text-emerald-400 font-medium">Správně</div>
+            <div id="stat-correct" class="text-lg font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-red-50/60 dark:bg-red-950/30 border border-red-200/70 dark:border-red-900/50 px-3.5 py-2.5">
+            <div class="text-xs text-red-700 dark:text-red-400 font-medium">Chybně (v chybovníku)</div>
+            <div id="stat-wrong" class="text-lg font-bold text-red-700 dark:text-red-300 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/50 px-3.5 py-2.5">
+            <div class="text-xs text-indigo-700 dark:text-indigo-400 font-medium">Zbývá</div>
+            <div id="stat-remaining" class="text-lg font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">138</div>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex">
+          <div id="progress-correct" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+          <div id="progress-wrong" class="bg-red-500 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HLAVNÍ NAVIGACE (4 ZÁLOŽKY) -->
+    <nav class="flex flex-wrap gap-2 mb-6" aria-label="Hlavní režimy">
+      <button data-tab="practice" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
+        <span>Procvičování (1–138)</span>
+      </button>
+      <button data-tab="exam" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer flex items-center gap-2 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800">
+        <span>Cvičný test</span>
+      </button>
+      <button data-tab="mistakes" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer flex items-center gap-2 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800">
+        <span>Chybovník</span>
+        <span id="badge-mistakes" class="px-2 py-0.5 text-xs rounded-full bg-red-100 text-red-700 dark:bg-red-900/60 dark:text-red-300 font-bold">0</span>
+      </button>
+      <button data-tab="browser" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer flex items-center gap-2 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800">
+        <span>Prohlížeč &amp; Tahák</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: PROCVIČOVÁNÍ ==================== -->
+    <section id="tab-practice" class="tab-panel space-y-5">
+      <!-- Ovládací lišta -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+              <input id="opt-shuffle-answers" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600">
+              <span>Zamíchat odpovědi</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+              <input id="opt-random-questions" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600">
+              <span>Náhodné pořadí otázek</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="jump-input" class="text-xs font-medium text-slate-500 dark:text-slate-400">Skok na č.:</label>
+            <input id="jump-input" type="number" min="1" max="138" placeholder="1–138" class="w-20 px-2.5 py-1.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button id="jump-btn" type="button" class="px-3 py-1.5 text-sm font-medium rounded-xl bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500 transition cursor-pointer">
+              Přejít
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <select id="filter-topic" class="flex-1 min-w-[200px] px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Všechna témata (138)</option>
+          </select>
+          <select id="filter-status" class="sm:w-52 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">Stav: Všechny</option>
+            <option value="unanswered">Nezodpovězené</option>
+            <option value="wrong">Chybné (chybovník)</option>
+            <option value="correct">Zvládnuté (správně)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Karta otázky -->
+      <div id="practice-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-7">
+        <!-- Dynamicky vykresleno JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CVIČNÝ TEST ==================== -->
+    <section id="tab-exam" class="tab-panel hidden space-y-6">
+      <!-- Nastavení testu -->
+      <div id="exam-setup" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Nastavení cvičného testu nanečisto</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Vyzkoušej si ostré podmínky zkoušky. Hranice pro splnění je 60 %.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Počet otázek</label>
+            <select id="exam-count" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+              <option value="10">10 otázek (rychlý test)</option>
+              <option value="20" selected>20 otázek (standard)</option>
+              <option value="30">30 otázek (rozšířený)</option>
+              <option value="40">40 otázek (maraton)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Časový limit</label>
+            <select id="exam-timer" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+              <option value="0">Bez časového limitu</option>
+              <option value="15" selected>15 minut</option>
+              <option value="30">30 minut</option>
+              <option value="45">45 minut</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Tematický okruh</label>
+            <select id="exam-topic" class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+              <option value="all">Všechna témata</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+          <input id="exam-prioritize-mistakes" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600">
+          <span>Prioritně zařadit otázky z Chybovníku</span>
+        </label>
+
+        <div>
+          <button id="start-exam-btn" type="button" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+            Spustit cvičný test →
+          </button>
+        </div>
+
+        <!-- Historie testů -->
+        <div class="pt-6 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-3">Historie posledních cvičných testů</h3>
+          <div id="exam-history-list" class="space-y-2 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- Průběh testu -->
+      <div id="exam-running" class="hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <span id="exam-progress-label" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">Otázka 1 / 20</span>
+              <span id="exam-answered-label" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">Zodpovězeno: 0 / 20</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="exam-clock" class="hidden font-mono text-sm font-bold px-3 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800">
+                15:00
+              </div>
+              <button id="finish-exam-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                Vyhodnotit test
+              </button>
+            </div>
+          </div>
+          <!-- Navigátor čtverečků -->
+          <div id="exam-navigator" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="exam-question-card" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 sm:p-7"></div>
+      </div>
+
+      <!-- Výsledky testu -->
+      <div id="exam-results" class="hidden space-y-5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CHYBOVNÍK ==================== -->
+    <section id="tab-mistakes" class="tab-panel hidden space-y-5">
+      <div id="mistakes-header" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Chybovník</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Otázky, u kterých jsi udělal chybu. Procvič si je, dokud nebudou bez chyby.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="practice-mistakes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            Procvičit pouze chybovník
+          </button>
+        </div>
+      </div>
+
+      <!-- Režim rychlého procvičování chybovníku -->
+      <div id="mistakes-practice-box" class="hidden bg-white dark:bg-slate-900 border-2 border-indigo-500/40 rounded-2xl shadow-sm p-5 sm:p-7 space-y-4"></div>
+
+      <!-- Seznam chybných otázek -->
+      <div id="mistakes-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: PROHLÍŽEČ & TAHÁK ==================== -->
+    <section id="tab-browser" class="tab-panel hidden space-y-5">
+      <!-- Podzáložky -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-2 flex flex-wrap gap-1.5">
+        <button data-subtab="mcq" class="subtab-btn flex-1 min-w-[140px] px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 transition cursor-pointer">
+          Testové otázky (138)
+        </button>
+        <button data-subtab="open" class="subtab-btn flex-1 min-w-[140px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+          Otevřené otázky (Okruhy 1–14)
+        </button>
+        <button data-subtab="calc" class="subtab-btn flex-1 min-w-[140px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+          Výpočty &amp; Tahák (V1–V8, CPM)
+        </button>
+      </div>
+
+      <!-- Podzáložka 4A: Testové otázky -->
+      <div id="subtab-mcq" class="subtab-panel space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="browser-search" type="search" placeholder="Hledat v otázkách i možnostech (např. CPM, Maslow, 7 S, Hurwitz)..." class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="browser-topic" class="sm:w-56 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+              <option value="all">Všechna témata</option>
+            </select>
+            <select id="browser-status" class="sm:w-44 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+              <option value="all">Všechny stavy</option>
+              <option value="wrong">Chybné</option>
+              <option value="correct">Zvládnuté</option>
+              <option value="unanswered">Nezodpovězené</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <span id="browser-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">Zobrazeno 138 otázek</span>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+              <input id="browser-hide-answers" type="checkbox" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600">
+              <span>Skrýt správné odpovědi (režim kartiček)</span>
+            </label>
+          </div>
+        </div>
+        <div id="browser-mcq-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Podzáložka 4B: Otevřené otázky -->
+      <div id="subtab-open" class="subtab-panel hidden space-y-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <input id="open-search" type="search" placeholder="Hledat v otevřených otázkách a odpovědích..." class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <button id="open-toggle-all" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            Zobrazit všechny odpovědi
+          </button>
+        </div>
+        <div id="open-questions-list" class="space-y-4"></div>
+      </div>
+
+      <!-- Podzáložka 4C: Výpočty & Tahák -->
+      <div id="subtab-calc" class="subtab-panel hidden space-y-6">
+        <!-- Referenční tabulka logických funkcí -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-5">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Referenční tabulka logických funkcí dvou proměnných</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">K otázkám č. 8, 12, 22, 27, 34</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-xs uppercase text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3">Funkce</th>
+                  <th class="py-2.5 px-3">D pro (A,B) = 00, 10, 01, 11</th>
+                  <th class="py-2.5 px-3">Zápis</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-xs sm:text-sm">
+                <tr><td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">AND</td><td class="py-2 px-3">0, 0, 0, 1</td><td class="py-2 px-3">D = A · B</td></tr>
+                <tr><td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">OR</td><td class="py-2 px-3">0, 1, 1, 1</td><td class="py-2 px-3">D = A + B</td></tr>
+                <tr><td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">XOR</td><td class="py-2 px-3">0, 1, 1, 0</td><td class="py-2 px-3">D = A · ¬B + ¬A · B</td></tr>
+                <tr><td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">NAND</td><td class="py-2 px-3">1, 1, 1, 0</td><td class="py-2 px-3">D = ¬(A · B)</td></tr>
+                <tr><td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">NOR</td><td class="py-2 px-3">1, 0, 0, 0</td><td class="py-2 px-3">D = ¬(A + B)</td></tr>
+                <tr><td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">D = A</td><td class="py-2 px-3">0, 1, 0, 1</td><td class="py-2 px-3">D = A (B je nadbytečný)</td></tr>
+                <tr><td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">D = B</td><td class="py-2 px-3">0, 0, 1, 1</td><td class="py-2 px-3">D = B (A je nadbytečný)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Výpočetní úlohy V1-V8 -->
+        <div class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white px-1">Výpočetní úlohy (V1–V8)</h3>
+          <div id="calc-problems-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Doplňková témata 4B & CPM 4C -->
+        <div class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white px-1">Doplňkové teorie (4B) &amp; CPM / K-mapy (4C)</h3>
+          <div id="extra-theories-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODÁLNÍ DIALOG PRO POTVRZENÍ RESETU -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Resetovat veškerý postup?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400">
+        Opravdu chceš smazat všechny zaznamenané odpovědi, chybovník a historii cvičných testů? Tuto akci nelze vrátit zpět.
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="cancel-reset-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+          Zrušit
+        </button>
+        <button id="confirm-reset-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition cursor-pointer">
+          Ano, resetovat vše
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APLIKACE -->
+  <script>
+    // =========================================================================
+    // 1. KOMPLETNÍ DATABÁZE 138 TESTOVÝCH OTÁZEK
+    // =========================================================================
+    const QUESTIONS = [
+      { id: 1, topic: "Základy managementu", starred: true, q: "Co je to organizace podnikatelského typu?", options: ["Skupina lidí, kteří sdružili svůj majetek za účelem dosažení určitých cílů.", "Soubor vztahů mezi vlastníky a zaměstnanci v procesu podnikání.", "Sdružení naplňující legitimním způsobem určité společenské poslání a dosahující zisk.", "Společnost zapsaná do obchodního rejstříku a vyhovující právním podmínkám."], correct: 2 },
+      { id: 2, topic: "Základy managementu", starred: false, q: "Čím jsou charakterizovány podnikatelské cíle organizace?", options: ["Zaměřením na navýšení kapitálu vloženého do podnikání.", "Vnitřní provázaností souboru podnikatelských cílů směřujících do okolí organizace.", "Charakterem podnikatelského poslání organizace, nutností zajistit zaměstnanost lidí.", "Svou orientací na hospodářské výsledky podnikatelských aktivit."], correct: 1 },
+      { id: 3, topic: "Základy managementu", starred: false, q: "Jak působí okolí na chování organizace?", options: ["V okolí vznikají podnikatelské příležitosti i hrozby pro organizaci, tím jsou determinovány její podnikatelské cíle.", "Hospodářská situace v regionu působení organizace snižuje či naopak zvyšuje možnosti zisku.", "Nejvíce změnou legislativních předpisů a pravidel konkurenční soutěže.", "Nedostačující technická infrastruktura veřejných služeb je často příčinou nezájmu o zahájení podnikatelských aktivit v regionu."], correct: 0 },
+      { id: 4, topic: "Základy managementu", starred: true, q: "Jak se hodnotí zdroje organizace?", options: ["Srovnáním jejich ukazatelů rentability.", "Podle kvality aplikace, tj. podle toho, zda jsou slabinou organizace či naopak představují její silné stránky.", "Podle výše svého příspěvku k dosahování strategických cílů organizace (především zisku).", "Podle charakteristik adekvátních kategorií (personální, materiální, finanční, informační), do které příslušný zdroj patří."], correct: 1 },
+      { id: 5, topic: "Základy managementu", starred: true, q: "Co je podstatné pro charakteristiku managementu?", options: ["Jeho vlastnost procesu tvořeného synergickým propojením čtyř základních manažerských aktivit: plánování, organizování, vedení a kontrola a řízení.", "Jeho orientace na lidi - pracovníky organizace.", "Jeho zaměřenost na dosahování účelnosti a efektivnosti v reakcích organizace na působení podnětů z jejího okolí.", "Jeho postavení mezi zájmy vlastníků a zájmy pracovníků organizace."], correct: 0 },
+      { id: 6, topic: "Moc, stres & time-management", starred: false, q: "Kdy je nevhodné použít retributivní strategie při používání osobního vlivu?", options: ["Při snadno potlačitelném odporu a cíle retribuce", "Při vysoké nerovnováze moci mezi partnery", "Při nedostatku času", "Při vysoké vzájemné závislosti partnerů"], correct: 3 },
+      { id: 7, topic: "Struktura, změna & kultura", starred: false, q: "Centralizace je doprovázena:", options: ["Snížení rozhodovacích pravomocí zaměstnanců", "Zvýšení rozhodovacích pravomocí zaměstnanců", "Zvýšení interakce s prostředím", "Snížení interakce s prostředím"], correct: 0 },
+      { id: 8, topic: "Kvantitativní metody & CPM", starred: false, q: "Výstup D z binárního manažerského rozhodování (v závislosti na dvou faktorech A, B) má následující kombinace: (A, B, D = 0,0,0; 1,0,1; 0,1,1; 1,1,1). Odpovídající rozhodovací procedura je:", options: ["D = A * B", "D = A + B", "D = A", "D = B"], correct: 1, note: "Logický součet OR (pro 00 → 0, 10 → 1, 01 → 1, 11 → 1)." },
+      { id: 9, topic: "Základy managementu", starred: false, q: "Která řídící funkce zahrnuje měření výsledků, porovnání výsledků s očekáváním a přijetí nápravných opatření?", options: ["Kontrola", "Plánování", "Organizování", "Vedení"], correct: 0 },
+      { id: 10, topic: "Základy managementu", starred: false, q: "Jaký princip řízení stanoví, že by práce měla být rozdělena tak, aby každý člověk vykonával specializovanou část?", options: ["Dělba práce", "Jednota vedení", "Jednota směru", "Vedení"], correct: 0 },
+      { id: 11, topic: "Základy managementu", starred: false, q: "Která úroveň řízení je zodpovědná za vytvoření vize organizace, vypracování obecných plánů a strategií?", options: ["Výkonný management", "Taktický management", "Operativní management", "Strategický management"], correct: 3 },
+      { id: 12, topic: "Kvantitativní metody & CPM", starred: false, q: "Výstup D z binárního manažerského rozhodování (v závislosti na dvou faktorech A, B) má následující kombinace: (A, B, D = 0,0,0; 1,0,0; 0,1,1; 1,1,1). Který faktor je nadbytečný?", options: ["Faktor B", "Faktory A a B", "Žádný", "Faktor A"], correct: 3, note: "D nabývá hodnot 0, 0, 1, 1, tedy závisí výhradně na faktoru B. Faktor A nemá žádný vliv." },
+      { id: 13, topic: "Kvantitativní metody & CPM", starred: false, q: "Interakce AB mezi faktory A a B (bez replikace) se stanoví jako:", options: ["AB = (ab + a - b - (1)) / 4", "AB = (a + b + ab - (1)) / 2", "AB = (ab + (1) - a - b) / 2", "AB = (ab + b - (1) - a) / 4"], correct: 2, note: "Vzorec pro interakci AB při 2² faktoriálním návrhu bez replikace: AB = (ab + (1) - a - b) / 2." },
+      { id: 14, topic: "Kvantitativní metody & CPM", starred: false, q: "Při manažerském rozhodování za rizika se používá k odhadu rizika časově spojité náhodné veličiny:", options: ["Min-max metoda", "Distribuční funkce", "Relativní", "Expertní stanovisko"], correct: 1 },
+      { id: 15, topic: "Základy managementu", starred: false, q: "Který princip řízení stanoví, že každý jednotlivec by měl být úkolován právě jedním manažerem (aby se zabránilo konfliktu řízení)?", options: ["Rozdělení vedení", "Jednota velení", "Jednota vedení", "Jednota směru"], correct: 1, note: "Jednota velení = každý zaměstnanec odpovídá právě jednomu nadřízenému (viz též poznámka v Moodle)." },
+      { id: 16, topic: "Základy managementu", starred: false, q: "Který princip řízení stanoví, že každý jednotlivec by měl příkazově podléhat jednomu nadřízenému, aby se zabránilo konfliktům?", options: ["Jednota směru", "Jednota vedení", "Vedení", "Rozdělení velení"], correct: 1, note: "Varianta otázky č. 15, kde v nabídce chybí „Jednota velení“ a správnou volbou v testu je „Jednota vedení“." },
+      { id: 17, topic: "Kvantitativní metody & CPM", starred: false, q: "V CPM má činnost nejdříve možný začátek/konec = 50/180 a nejpozději nutný začátek/konec = 60/200. Doba činnosti je 150, potom celková časová rezerva je:", options: ["50", "30", "120", "0"], correct: 3, note: "Celková rezerva = nejpozději nutný konec − nejdříve možný začátek − doba činnosti = 200 − 50 − 150 = 0. (Pozor: zadané intervaly 50/180 a 60/200 jsou v originálním testu nekonzistentní s dobou 150, ale počítá se přesně tímto vzorcem.)" },
+      { id: 18, topic: "Struktura, změna & kultura", starred: false, q: "Organizační rovnováha se zabývá poměrem mezi:", options: ["Mikroekonomickými proměnnými", "Situačními faktory a parametry projektu", "Časovým vývojem likvidity", "Finančními ukazateli"], correct: 1 },
+      { id: 19, topic: "Základy managementu", starred: true, q: "Která z následujících vlastností charakterizuje efektivního manažera?", options: ["Vybírají a školí lidi, kteří jsou nejvhodnější pro obsazení otevřených pracovních míst", "Dosahují svých cílů", "Používají minimální množství zdrojů", "Plánování věnují velké množství času"], correct: 2, note: "Efektivnost (efficiency) = hospodárnost, minimální množství zdrojů na jednotku výstupu. Účelnost (effectiveness, viz Q21) = dosahování cílů." },
+      { id: 20, topic: "Základy managementu", starred: false, q: "Schopnost manažera efektivně pracovat s jednotlivci je popisem jakého typu manažerských dovedností?", options: ["Administrativní", "Technické", "Organizační", "Mezilidské"], correct: 3 },
+      { id: 21, topic: "Základy managementu", starred: true, q: "Která z následujících vlastností charakterizuje účelného manažera?", options: ["Řídí, vybírají a školí lidi, kteří jsou nejvhodnější pro obsazení otevřených pracovních míst", "Používají minimální množství zdrojů pro množství produkovaných výstupů", "Dosahují svých cílů", "Věnují velké množství času plánování"], correct: 2, note: "Účelnost = dělat správné věci, tj. dosahovat svých cílů (na rozdíl od efektivnosti v Q19)." },
+      { id: 22, topic: "Kvantitativní metody & CPM", starred: false, q: "Logické řízení v podniku používá operaci negace pro:", options: ["Získání opačné hodnoty vzhledem ke vstupní hodnotě", "Pro realizace logického součinu", "Pro anulování předešlého výstupu", "Pro realizace logického součtu"], correct: 0 },
+      { id: 23, topic: "Základy managementu", starred: false, q: "Ekonomická nejistota, regulační požadavky a noví konkurenti jsou příkladem jakého typu faktorů?", options: ["Vnitřní faktory", "Mezilidské faktory", "Vnější faktory", "Intrapersonální faktory"], correct: 2 },
+      { id: 24, topic: "Základy managementu", starred: false, q: "Která řídící funkce zahrnuje stanovení cílů a vytvoření konkrétních plánů pro jejich splnění?", options: ["Vedení lidí", "Organizování", "Kontrolování", "Plánování"], correct: 3 },
+      { id: 25, topic: "Základy managementu", starred: false, q: "Jak bývá označen jednotlivec, který řídí a koordinuje činnost skupiny zaměstnanců zapojených do souvisejících činností v rámci organizace?", options: ["Manager", "Vendor (v PDF překlep „Vender“)", "Dodavatel", "Zaměstnanec"], correct: 0 },
+      { id: 26, topic: "Kvantitativní metody & CPM", starred: false, q: "Síla faktoru A při 2-úrovňovém návrhu 2 faktorů A a B (bez replikací) se stanoví jako:", options: ["A = (ab + b - a - (1)) / 2", "A = (a + ab - b - (1)) / 2", "A = (ab + (1) - a - b) / 2", "A = (ab + a + b + (1)) / 2"], correct: 1, note: "Členy s velkým A (tj. a, ab) mají znaménko +, ostatní (b, (1)) mají znaménko −." },
+      { id: 27, topic: "Kvantitativní metody & CPM", starred: false, q: "Manažerské binární rozhodnutí D závisí na dvou faktorech A, B s následujícími kombinacemi: (A, B, D = 0,0,1; 1,0,1; 0,1,1; 1,1,1). Který faktor neovlivňuje rozhodnutí D?", options: ["Faktory A a B", "Faktor B", "Žádný", "Faktor A"], correct: 0, note: "Výstup D = 1 pro všechny kombinace, nezávisí tedy ani na A, ani na B." },
+      { id: 28, topic: "Kvantitativní metody & CPM", starred: false, q: "Deterministické manažerské rozhodování se vyznačuje:", options: ["Nejistotou informací", "Informační jistotou", "Autokorelací rozhodovacích kritérií", "Stochastickými vztahy"], correct: 1 },
+      { id: 29, topic: "Kvantitativní metody & CPM", starred: false, q: "Forward supervision (dopředné řízení) se vyznačuje:", options: ["Průběžné informování osob s rozhodovací pravomocí", "Neexistující zpětná vazba", "Usnadnění provádění nápravných opatření", "Kontrola je součástí procesu"], correct: 1 },
+      { id: 30, topic: "Kvantitativní metody & CPM", starred: false, q: "Jaké jsou hlavní důvody pro použití Forward supervision (dopředného řízení)?", options: ["Častější informace o rozdílech mezi objektivními a skutečnými hodnotami usnadňují nápravná opatření", "Může poskytnout nepřetržité informace tvůrcům rozhodnutí o některých měřených datech kontrolovaného prvku", "Existuje dostatek informací o účinnosti řídícího systému během kontroly", "Ve srovnání se zpětnovazební regulací má lepší dynamické vlastnosti"], correct: 3 },
+      { id: 31, topic: "Kvantitativní metody & CPM", starred: false, q: "V CPM má činnost nejdříve možný začátek/konec = 15/40 a nejpozději nutný začátek/konec = 20/45. Doba činnosti je 10, potom celková časová rezerva je:", options: ["20", "15", "0", "10"], correct: 0, note: "Celková rezerva = 45 − 15 − 10 = 20. (Pozor: v zadání je obdobná nekonzistence jako v Q17, postupuje se striktně podle vzorce LF − ES − t.)" },
+      { id: 32, topic: "Základy managementu", starred: false, q: "Které typy problémů jsou běžně ovlivňovány manažery první (operativní) úrovně?", options: ["Strategické otázky", "Problémy s dlouhodobým obsahem", "Problémy s akcionáři", "Problémy krátkodobého dosahu"], correct: 3 },
+      { id: 33, topic: "Základy managementu", starred: false, q: "Který termín obecně popisuje proces využití základních zdrojů k úspěchu organizace?", options: ["Management", "Plánování", "Organizování", "Personální řízení"], correct: 0 },
+      { id: 34, topic: "Kvantitativní metody & CPM", starred: false, q: "Manažerské binární rozhodnutí D závisí na dvou faktorech A, B s následujícími kombinacemi (A, B, D = 0,0,0; 1,0,1; 0,1,0; 1,1,1). Který faktor neovlivňuje rozhodnutí D?", options: ["Žádný", "Faktory A a B", "Faktor B", "Faktor A"], correct: 2, note: "Výstup D = 0, 1, 0, 1 se přesně rovná faktoru A, faktor B nemá žádný vliv." },
+      { id: 35, topic: "Základy managementu", starred: false, q: "Jaký princip řízení stanoví, že příkazy a pokyny by měly plynout od shora dolů nebo od manažera vyšší úrovně k nižšímu?", options: ["Nadřazenost příkazového místa (subordinace podřízených)", "Pracovní specializace", "Dělba práce", "Jednota směru"], correct: 0 },
+      { id: 36, topic: "Týmy, komunikace & vedení", starred: true, q: "Klasická teorie dominantních rysů zahrnuje typy:", options: ["Dogmatik, analytik, pragmatik ve svých očích", "Dogmatik, rebel, kreativec", "Autokrat, liberál, demokrat"], correct: 2 },
+      { id: 37, topic: "Teorie motivace, etika & IS", starred: false, q: "Motivace je ovlivněna:", options: ["Vnitřními a vnějšími kritérii", "Vnějšími kritérii", "Vnitřními kritérii"], correct: 0 },
+      { id: 38, topic: "Teorie motivace, etika & IS", starred: false, q: "McGregorova teorie X klade důraz na sebeřízení a na integrování individuálních a podnikových potřeb.", options: ["Pravda", "Nepravda"], correct: 1, note: "To popisuje teorii Y. Teorie X předpokládá, že se člověk práci vyhýbá a musí být nucen a kontrolován." },
+      { id: 39, topic: "Moc, stres & time-management", starred: false, q: "Vyjednávací složka obsahuje cíle distributivní a integrální.", options: ["Pravda", "Nepravda"], correct: 0 },
+      { id: 40, topic: "Základy managementu", starred: true, q: "Proč je management hierarchicky uspořádán?", options: ["Management zabezpečuje řízení podnikatelských aktivit, musí být v roli nadřízeného vůči výkonnému prvku - podřízeným pracovníkům organizace.", "Principem působení manažerů je uplatnit mocenskou autoritu, tu lze využívat jen v hierarchicky uspořádaných vztazích „nadřízený - podřízený“.", "Většina uměle vytvořených systémů je hierarchicky uspořádána v zájmu koordinace působení jednotlivých složek v celku.", "Podnikatelské cíle jsou hierarchicky strukturovány, stejným způsobem proto musí být strukturován i proces ovlivňování činností směřujících k jejich naplnění."], correct: 3 },
+      { id: 41, topic: "Základy managementu", starred: false, q: "Jakou zodpovědnost mají v organizaci manažeři?", options: ["Manažeři zodpovídají za to, že organizace postupuje ke svým podnikatelským cílům účelně a efektivně.", "Manažeři zodpovídají za dosažení co nejvyšší pracovní výkonnosti každého zaměstnance.", "Manažeři zodpovídají za zhodnocení a rozmnožení kapitálu vloženého do podnikání vlastníky.", "Manažeři zodpovídají za naplnění podnikatelských plánů vlastníků."], correct: 0 },
+      { id: 42, topic: "Základy managementu", starred: true, q: "Která složka kompetence je pro výkon role manažera rozhodující?", options: ["Složka technická, manažer musí umět plánovat, organizovat, kontrolovat a řídit průběh uložených pracovních činností (úkolů).", "Složka koncepční, od manažera se vyžaduje, aby dokázal postihnout souvislosti mezi pracovními úkoly a dokázal odhadnout předem důsledky jím přijatých rozhodnutí.", "Složka humanitní, manažer musí umět především jednat s lidmi a přesvědčit je, aby pracovali co nejlépe.", "Všechny složky jsou stejně významné, manažer musí být kompetenčně vyváženou osobností."], correct: 3 },
+      { id: 43, topic: "Moc, stres & time-management", starred: false, q: "Na čem je založena mocenská autorita manažera?", options: ["Mocenská autorita manažera vychází z jeho úlohy zastupovat v organizaci zájmy vlastníků.", "Na jeho odborných schopnostech, když dokáže pracovníkům poradit, jak mají plnit uložené úkoly.", "Na jeho oprávnění vydávat příkazy, odměňovat jejich plnění a trestat jejich nesplnění.", "Opírá se o složku formální, danou jeho statutem uvnitř organizace, a složku osobního vlivu, vymezenou jeho osobními vlastnostmi."], correct: 3 },
+      { id: 44, topic: "Základy managementu", starred: false, q: "V čem je příčina sporů mezi manažery a vlastníky?", options: ["V legislativní nevyjasněnosti dělby pravomocí mezi statutárními orgány a managementu akciové společnosti.", "V nespokojenosti vlastníků s výkonností jednotlivých představitelů anebo celého managementu organizace.", "V přirozené odlišnosti zájmů vlastníků a skupinových zájmů představitelů managementu.", "Ve vzájemném nepochopení koncepcí manažerského řízení a vlastnického řízení organizace."], correct: 2 },
+      { id: 45, topic: "Základy managementu", starred: false, q: "Je systémová představa organizace univerzální?", options: ["Ne. Stejně jako z ní odvozené systémové teorie managementu nemůže popsat kauzalitu reálného chování různých typů organizací.", "Do značné míry. Poskytuje pohled na vnitřní prostředí organizace, na okolí jen zprostředkovaně.", "Jenom málo. Příliš zobecňuje pohled na vnitřní prostředí organizace a neumožňuje zachytit jeho specifické rysy.", "Ano. Vysvětluje vztah mezi zdroji a nositeli podnikatelských funkcí libovolné organizace."], correct: 3 },
+      { id: 46, topic: "Základy managementu", starred: false, q: "Jsou zásady klasické teorie managementu dodnes platné?", options: ["Zásady trvalého charakteru byly tvůrčím způsobem začleněny do teorie moderního managementu; ostatní byly poplatné podmínkám doby svého vzniku.", "Zásady ano, teorie samotná již ne. V dnešních podmínkách získávají zásady klasické teorie jinou interpretaci.", "Ne. Byly vývojem teorie managementu překonány.", "Ano. Vývoj praxe managementu potvrdil jejich platnost i v dnešních podmínkách."], correct: 0 },
+      { id: 47, topic: "Struktura, změna & kultura", starred: true, q: "Definujte pojem organizační struktura.", options: ["Organizační struktura je soubor hierarchicky uspořádaných vztahů mezi pracovníky organizace, jehož skladba vychází z dělby úkolů, specifikovaných plány podnikatelských činností.", "Organizační struktura je představována průběhem informačních toků mezi jednotlivými pracovníky organizace.", "Organizační struktura je formální vyjádření hierarchie vazeb typu „nadřízený - podřízený“, stanovených vnitřními normami organizace.", "Organizační struktura je množina uspořádaných pracovních a informačních vazeb mezi jednotlivými zdroji chování (komponenty) organizace a je nositelem tohoto chování při výkonu podnikatelských aktivit."], correct: 3 },
+      { id: 48, topic: "Struktura, změna & kultura", starred: true, q: "Proč je organizační struktura nositelem stability v organizaci?", options: ["Lidé pracují efektivněji ve strukturně uspořádaném prostředí vzájemných vazeb. Toto prostředí by mělo zůstávat poměrně stabilní po dlouhou dobu.", "Spolupráce uvnitř pracovního týmu vyžaduje zachovat trvalost pracovních i komunikačních vazeb mezi jeho členy i při výrazných změnách vlivu vnějšího prostředí organizace. Činitelem této stability je dlouhodobě neměnná organizační struktura.", "Pracovník, přicházející denně do práce, musí být zařazen neustále na stejném místě z důvodů jeho efektivního vedení i odměňování, navzdory tomu, že jeho pracovní úkoly se neustále mění.", "Zatímco plánem je do vnitřního prostředí organizace vnášen prvek změny, pracovní a komunikační vazby mezi jednotlivými pracovníky by měly zůstávat neměnné, nedochází-li ke změnám v pojetí dělby práce při výkonu podnikatelských aktivit organizace."], correct: 3 },
+      { id: 49, topic: "Struktura, změna & kultura", starred: true, q: "Z jakých základních principů vychází proces organizování?", options: ["Organizování respektuje systémovou souvislost mezi působením tří základních principů, kterými jsou dělba práce, pracovní specializace a koordinace.", "Organizační uspořádání firmy musí zajistit nerušený tok informací ve směrech „shora - dolů“ a také „zdola - nahoru“ v zájmu bezkonfliktního prosazení strategických rozhodnutí vrcholového managementu dovnitř celé organizace.", "Proces organizování respektuje prioritně hierarchii vztahů „podřízený - nadřízený“ vymezenou požadavky plnění pracovních úkolů.", "Organizování respektuje princip bezkonfliktní spolupráce a přiřazuje proto do jednotlivých pracovních týmů jednotlivce, jejichž osobnostní typy jsou vzájemně kompatibilní."], correct: 0 },
+      { id: 50, topic: "Struktura, změna & kultura", starred: false, q: "Co je podnětem k decentralizaci organizační struktury?", options: ["Decentralizace organizační struktury je průvodním jevem delegace rozhodovacích pravomocí představitelů vrcholového managementu organizace na nižší úrovně hierarchie jejího managementu.", "Decentralizace organizační struktury je současný trend moderního managementu, který je projevem demokratizace společnosti v oblasti jejího politického uspořádání.", "Decentralizace organizační struktury je vyvolána požadavky provozu manažerských informačních systémů, jejichž síťová architektura je svou podstatou decentralizovaná.", "Organizační změna je často vynucena požadavky zákazníků anebo je důsledkem tlaku některé z konkurenčních sil."], correct: 0 },
+      { id: 51, topic: "Struktura, změna & kultura", starred: true, q: "Kdy vzniká nutnost organizační změny?", options: ["Organizační změna je často vynucena požadavky zákazníků anebo je důsledkem tlaku některé z konkurenčních sil.", "Organizační změna je nutností v případech, kdy dojde ke vzniku strategických spojení anebo když organizace získá akvizicí další potřebné zdroje.", "Organizační změna je nezbytná, dojde-li ke změnám v pojetí či interpretaci působení jednoho anebo souběžně více základních principů organizování: dělby práce, pracovní specializace a koordinace pracovních činností.", "Organizační změna musí být většinou provedena po provedení personálních změn na postech vrcholového managementu organizace."], correct: 2 },
+      { id: 52, topic: "Struktura, změna & kultura", starred: false, q: "Co je to business reengineering?", options: ["Podstatná, radikální a dramatická změna podnikatelských procesů v organizaci.", "Základní přeměna pojetí provádění podnikatelských činností; opuštění dosavadních postupů a budování „nové“ organizace.", "Nová generace koncepce provádění organizačních změn, navazující na koncepce totálního managementu kvality (TQM).", "Aplikace informační technologie jako faktoru vyvolávajícího radikální organizační změnu."], correct: 0 },
+      { id: 53, topic: "Struktura, změna & kultura", starred: false, q: "Na co se musí zaměřit diagnostická analýza vnitřního prostředí organizace?", options: ["Diagnostická analýza vnitřního prostředí organizace je ve své podstatě interní audit podnikání.", "Diagnostická analýza vnitřního prostředí organizace musí připravit východisko pro zahájení postupů business reengineering a proto je jejím úkolem definovat podnikatelské procesy organizace.", "Diagnostická analýza vnitřního prostředí organizace je procesem, jehož cílem je odhalit existující slabiny a nedostatky v organizačním uspořádání podnikatelských činností (procesů) v úrovni systému (celku), jednotlivých organizačních útvarů a dokonce i jednotlivých pracovníků organizace.", "Diagnostická analýza vnitřního prostředí organizace směřuje k posouzení toho, co vyhovuje současnému pojetí podnikání v určitém konkurenčním prostředí a toho, co již bylo vývojem překonáno."], correct: 2 },
+      { id: 54, topic: "Struktura, změna & kultura", starred: true, q: "Jaké vedoucí role působí při provádění organizační změny?", options: ["V procesu organizační změny se vzájemně střetávají anebo doplňují čtyři hlavní vedoucí role – advokát změny, sponzor změny, nositel změny a cílový objekt změny. Jejich vzájemná kritická spolupráce je zárukou kvality projekčního řešení.", "Implementace projektu organizační změny je vždy konfrontací mezi jejím cílovým objektem - pracovníky, jichž se změna týká, a nositelem této změny - tvůrcem projektu. Jejich vzájemné spory jsou řešeny z úrovně vrcholového managementu, obvykle jeho jedním pověřeným představitelem.", "Organizační změna je vyvolávána vrcholovým managementem organizace, který přebírá zodpovědnost za její výsledný úspěch, když přímá odpovědnost za tento úspěch je delegována na manažera projektu organizační změny.", "Advokát organizační změny, pracovník přicházející s námětem na její provedení, je často jmenován vedoucím projektu jím navrhované změny. V jeho osobě jsou kumulovány dvě vedoucí role v procesu organizační změny: kreativní a řešitelská."], correct: 0 },
+      { id: 55, topic: "Struktura, změna & kultura", starred: true, q: "Je možné provádět organizační změny v procesech managementu?", options: ["Většinou ano. Aplikace prostředků informační technologie mění způsoby komunikace uvnitř organizace a je proto nutné také změnit pojetí procesů, založených na zpracování výsledků této komunikace: informacích. Těmito procesy jsou procesy managementu.", "Jen výjimečně. Dojde-li organizační změnou k výrazné změně pojetí dělby práce a v posuvech odborné skladby pracovních týmů - ke změně působení principu pracovní specializace - je někdy nutné změnit i pojetí koordinace. Tedy provést změnu také v procesech managementu.", "Ano. Management je proces jako každý jiný. A jeho změny musí proběhnout kdykoliv se to ukáže jako nezbytné.", "Ne. Management se svým pojetím liší od podnikatelských procesů, na které působí stejně (plánováním, organizováním,...) v jejich původní či nové podobě."], correct: 1 },
+      { id: 56, topic: "Struktura, změna & kultura", starred: false, q: "Co je cílem organizační změny?", options: ["Vytvořit vhodné prostředí pro účelné a efektivní využívání prostředků informační technologie.", "Zajistit pružnější reakci na podněty působící z okolí, především na podněty zákazníků.", "Zvýšit hodnotu organizace zvýšením konkurenceschopnosti jejích produktů.", "Přizpůsobit vnitřní prostředí organizace aplikaci nových technologií (výrobních, obchodních, administrativních apod.)."], correct: 2 },
+      { id: 57, topic: "Struktura, změna & kultura", starred: false, q: "Co je to organizační kultura?", options: ["Projevy loajality pracovníků k organizaci, kde pracují.", "Soustava panujících zvyklostí v organizaci, především zvyklostí při přijímání pracovníků, při jejich povyšování i při jejich propouštění. Dále pak zvyklostí vzájemné komunikace mezi nadřízenými a podřízenými a formálních úprav pracovní dokumentace.", "Obtížně postižitelný fenomén určující vztahy mezi pracovníky organizace i jejich chování vůči okolí, jehož význam pro podnikatelské úspěchy organizace je srovnatelný s významem podnikatelské strategie. Stav organizační kultury je determinován volbou podnikatelské strategie, dělbou práce uvnitř organizace, koncepcí její organizační struktury, stylem vedení pracovníků ze strany managementu, odbornými schopnostmi jednotlivců a jejich ochotou ke vzájemné spolupráci.", "Dodržování etických zásad ve vzájemných vztazích mezi pracovníky organizace, přijatelné způsoby jednání se zákazníky a vůči sobě navzájem, prosazování principů pozitivní komunikace při jednání nadřízeného s podřízenými, podněcování hrdosti na tradice organizace."], correct: 2 },
+      { id: 58, topic: "Struktura, změna & kultura", starred: true, q: "Jak lze úspěšně měnit organizační zvyklosti?", options: ["Mocensky. Programovým potlačením myšlenkové setrvačnosti lidí a jejich lpění na existujících nežádoucích zvyklostech.", "Nepůsobit na změnu zvyklostí přímo, ale pokusit se o překonání myšlenkové setrvačnosti pracovníků změnami norem skupinového chování.", "Změnou vlivu myšlenkové setrvačnosti pracovníků; přizpůsobením existujících zvyklostí novým podmínkám anebo jejich náhradou novými, pro ně přitažlivějšími zvyklostmi.", "Odměňováním nositelů nových žádoucích zvyklostí a působením manažerů osobním příkladem."], correct: 2 },
+      { id: 59, topic: "Týmy, komunikace & vedení", starred: false, q: "Jak se formují postoje lidí na pracovišti?", options: ["Jsou obecně přijatelným kompromisem, výsledkem střetu zájmů mezi členy pracovního kolektivu.", "Vznikají ve vzájemném působení názorů, pocitů a vyznávaných vzorů jednání každého jednotlivce.", "Vznikají pod tlakem sociálních norem pracovního kolektivu.", "Lidé zaujímají ty postoje, které jsou odměňovány, a vyhýbají se těm, které jsou trestány."], correct: 1 },
+      { id: 60, topic: "Týmy, komunikace & vedení", starred: false, q: "Co s lidmi, kteří nechtějí anebo neumějí projevit pracovní iniciativu?", options: ["Smířit se s tím, že ne každý je schopen být iniciativní a věnovat svou pozornost jen iniciativním spolupracovníkům (podřízeným).", "Přeřadit je na jiné pracoviště anebo propustit ze zaměstnání.", "Přidělit jim mentora ze skupiny iniciativních a nechat na něm, ať je přesvědčí o nutnosti změnit svůj postoj.", "Zjistit příčinu jejich postojů a působit na její eliminaci vhodnými zásahy: vzděláváním pracovníků, pověřováním jinými úkoly, adekvátními motivačními signály apod."], correct: 3 },
+      { id: 61, topic: "Týmy, komunikace & vedení", starred: true, q: "Co je předpokladem pro delegaci pravomoci na podřízeného?", options: ["Odpovídající úroveň kompetencí a důvěra ve schopnosti podřízeného.", "Jeho ochota a schopnost převzít zodpovědnost za část pracovních úkolů.", "Souhlas vlastního nadřízeného.", "Loajalita podřízeného pracovnímu kolektivu a jeho stud prosazovat vlastní výsledky před prací jiných."], correct: 0 },
+      { id: 62, topic: "Týmy, komunikace & vedení", starred: false, q: "Co charakterizuje charismatického vedoucího?", options: ["Kouzlo osobnosti, ochota ostatních následovat ho jako vůdce.", "Jeho schopnost mít a sdělit svou vizi budoucnosti podřízeným, jeho ochota podněcovat tvůrčí iniciativu všech podřízených a jeho podpora jejich pracovnímu úsilí.", "Ustoupí do pozadí, když se daří, a adresně poukazuje na všechny, kteří k úspěchu přispěli. Když se nedaří, stoupne si do čela a veškerou odpovědnost převezme sám, aniž by se skrýval za chyby svých podřízených.", "Umí naslouchat svým podřízeným, najít pro ně pomoc i slovo útěchy."], correct: 1 },
+      { id: 63, topic: "Týmy, komunikace & vedení", starred: false, q: "Je správné striktně vyžadovat loajalitu pracovníka k organizaci?", options: ["Ano, na jeho loajalitě závisí pověst organizace.", "Stačí, když se projevuje poslušností, respektováním zájmů kolektivu a iniciativou v plnění pracovních úkolů.", "Není, loajalita musí být dobrovolná a musí se především projevovat otevřeným přiznáním vlastních chyb a stejně otevřeným upozorněním nadřízeného na chyby, kterých se dopouští.", "Ne, je tu nebezpečí omezování jeho osobních i občanských práv."], correct: 2 },
+      { id: 64, topic: "Týmy, komunikace & vedení", starred: false, q: "Na čem je založena soudržnost pracovní skupiny?", options: ["Soudržnost pracovní skupiny podmiňuje stejná úroveň vzdělání, zkušeností a odborných dovedností všech jejích členů, což posiluje dosažení shody všech o akceptování určitých cílů pracovních činností.", "Soudržnost pracovní skupiny je závislá na tom, jak velký mocenský nátlak na své okolí dokáže skupina vyvinout.", "Soudržnost pracovní skupiny je tím větší, čím vyšší je soulad mezi osobními zájmy všech jejích členů.", "Soudržnost pracovní skupiny je výsledkem kombinovaného vlivu čtyř činitelů: příbuznost pracovních činností, uspokojování individuálních potřeb jednotlivce vztahy se skupinou, možnost mocenského prosazení svých zájmů nátlakovým působením skupiny a soulad při akceptování cílů pracovní činnosti."], correct: 3 },
+      { id: 65, topic: "Týmy, komunikace & vedení", starred: false, q: "Čeho se týkají normy skupinového chování?", options: ["Projevů chování lidí na pracovišti.", "Sjednocení názorů uvnitř kolektivu.", "Loajality člena ke skupině.", "Vzájemných vztahů mezi členy skupiny."], correct: 0 },
+      { id: 66, topic: "Týmy, komunikace & vedení", starred: false, q: "Vysvětlete rozdíl mezi pracovní a týmovou rolí jednotlivce.", options: ["Pracovní role jednotlivce je svou podstatou technická, týmová role je svou podstatou sociální.", "Pracovní role vyplývá z dělby práce, týmová role je založena na schopnosti převzít na sebe pracovní roli i jiného člena týmu.", "Pracovní role jednotlivce je určena požadavky pracovního úkolu, jeho týmová role pak vyplývá z potřeby upevnit soudržnost týmu.", "Pracovní role je určena odbornou kvalifikací jednotlivce, týmová role pak jeho pracovním statutem."], correct: 0 },
+      { id: 67, topic: "Týmy, komunikace & vedení", starred: true, q: "Jaké nástroje může manažer použít pro zvýšení soudržnosti pracovního týmu?", options: ["Působit na členy týmu osobním příkladem, zdůraznit svou loajalitu zájmům skupiny a ochotu je mocensky prosazovat.", "Zabezpečit profesní rozvoj členů týmu jejich celoživotním vzděláváním.", "Nemá prakticky žádnou jinou možnost než odstraňovat komunikační bariéry mezi jednotlivými členy týmu.", "Uplatnění participativního stylu vedení, poskytnutí možnosti všem k formulování cílů pracovních úkolů a především volby metod pracovních postupů."], correct: 2, note: "Záludná otázka ze skript OCH – manažer přímo soudržnost nenařídí, klíčovým nástrojem je odstraňování komunikačních bariér." },
+      { id: 68, topic: "Teorie motivace, etika & IS", starred: false, q: "Čím je podmíněna pracovní výkonnost jednotlivce?", options: ["Adekvátností osobních dispozic požadavkům uloženého pracovního úkolu, vhodností pracovního prostředí k jeho plnění a úrovní motivace jednotlivce k vynaložení požadovaného pracovního úsilí.", "Souladem mezi osobními cíli jednotlivce a cíli pracovního úkolu.", "Výší odměny za splnění pracovního úkolu.", "Fyzickou konstitucí, psychickou vyrovnaností a úrovní jeho odborné kvalifikace, pracovních dovedností a zkušeností."], correct: 0 },
+      { id: 69, topic: "Teorie motivace, etika & IS", starred: false, q: "Jak se člení osobní potřeby jednotlivce?", options: ["Jsou vymezeny skladbou Maslowovy pyramidy.", "Jedná se o potřeby individuální a o potřeby sociální.", "Jednotlivec má potřebu být v souladu se svým okolím - musí mít určitou životní úroveň, určité sociální kontakty a postačující míru osobních svobod.", "Člověk musí mít uspokojeny elementární životní potřeby a pak usiluje o co nejlepší vlastní společenské zařazení."], correct: 1 },
+      { id: 70, topic: "Teorie motivace, etika & IS", starred: false, q: "Kdy je systém odměňování pokládán za spravedlivý?", options: ["Když je odměňován pracovní výsledek (přínos), nikoliv úsilí na něj vynaložené.", "Tehdy, když zajistí spokojenost lidí s prací.", "Pokud je za stejný poměr (výstup z / vstup do) pracovní činnosti odměna poskytována ve stejné výši nezávisle na tom, kdo je příjemcem.", "Pokud neexistují výrazné rozdíly ve výši odměn mezi členy určitého pracovního kolektivu."], correct: 2 },
+      { id: 71, topic: "Týmy, komunikace & vedení", starred: false, q: "Co to je styl vedení pracovníků?", options: ["Styl vedení je způsob působení na podřízené, jehož forma je při respektování situačních omezení dána důrazem manažera na význam plnění pracovního úkolu a význam spokojenosti lidí na pracovišti.", "Styl vedení je prováděním zvyklostí při zvyšování pracovního výkonu jednotlivce.", "Styl vedení je formou komunikace s podřízenými a uplatňování svých pravomocí včetně trestu vůči nim.", "Styl, jakým manažer působí na své podřízené, když je nutí k určitým pracovním výkonům. Může na ně křičet, může je přátelsky povzbuzovat a pomáhat jim. Způsob, jakým vykonává svou mocenskou autoritu, se označuje jako styl vedení."], correct: 0 },
+      { id: 72, topic: "Týmy, komunikace & vedení", starred: false, q: "Co ovlivňuje volbu stylu vedení?", options: ["Panující organizační kultura a s ní spojené zvyklosti v organizaci.", "Jeho volba je závislá především na psychologickém typu manažera. Na jeho schopnosti snášet psychickou zátěž ze stresů i na jeho přátelském vztahu k ostatním.", "Uspořádání organizační struktury a z něj vyplývající prostor pro vlastní iniciativu manažera, panující sociální klima vztahů v kolektivu a také opory vlastní mocenské autority manažera.", "Připravenost pracovníků na jiný styl vedení než přísně autoritativní, je nebezpečí, že si jiný styl vedení budou vykládat jako projev slabosti manažera."], correct: 2 },
+      { id: 73, topic: "Týmy, komunikace & vedení", starred: false, q: "Co je podstatou procesu komunikace?", options: ["Komunikace je proces obousměrného přenosu informací (dialogu) mezi dvěma partnery.", "Podstatou komunikace je přenos dat po komunikačních kanálech.", "Komunikace je proces výměny informací, předávaných v podobě zpráv mezi zdrojem (vysílačem) a příjemcem (přijímačem).", "Pro komunikaci je podstatné zakódování a dekódování informací přenášených po určitých komunikačních cestách."], correct: 2 },
+      { id: 74, topic: "Týmy, komunikace & vedení", starred: false, q: "V čem se liší komunikace „shora-dolů“ a „zdola-nahoru“?", options: ["Komunikace ve směru „shora-dolů“ je určující pro průběh komunikace ve směru „zdola-nahoru“.", "Po komunikačních cestách v organizaci ve směru „dolů“ jsou přenášeny pokyny, příkazy a povely.", "Komunikace „shora-dolů“ je většinou ústní, komunikace v opačném směru je převážně písemná.", "Komunikace „shora-dolů“ je iniciována vysílačem a slouží k přenosu řídících informací z úrovně managementu. Zpětnovazební komunikace ve směru „zdola-nahoru“ je iniciována přijímačem a probíhá v souladu s jeho pokyny."], correct: 3 },
+      { id: 75, topic: "Týmy, komunikace & vedení", starred: false, q: "Jak vhodně odstraňovat komunikační bariéry?", options: ["Zahlcení příjemce značným objemem informací od mnoha vysílačů způsobí, že není schopen vnímat ani velmi důležité zprávy. Tuto bariéru je možné odstranit vhodným režimem optimální intenzity komunikace.", "Je nutno zabránit, aby přenos informace byl nezkreslený, eliminovat negativní působení šumu. Proto je nutné vyžadovat, aby příjemce sdělení opakoval jeho obsah; zdroj se tak může přesvědčit, že zpráva byla přijata tak, jak byla koncipována.", "Lidé obvykle odmítají zaznamenat informace, na které nejsou připraveni. Tyto informace musí být v komunikačním procesu přenášeny několikrát, různými formami (např. ústně a písemně), přičemž jejich nosné médium musí být voleno tak, aby příchod takovéto neočekávané zprávy upoutal pozornost přijímače.", "Odstraňování komunikačních bariér začíná již formulací zprávy, která musí být jasná a obsahově jednoznačná (nesmí připouštět více možných výkladů). Eliminace negativního působení šumu musí být spojena s vytvořením psychické pohody příjemce, aby mu neunikly pro nesoustředěnost důležité zprávy. Regulace intenzity komunikace pak zabrání zahlcení příjemce nezvládnutelným množstvím informací."], correct: 3 },
+      { id: 76, topic: "Týmy, komunikace & vedení", starred: false, q: "Jak se projevuje mimoverbální komunikace?", options: ["Je to soubor gest a nacvičených signálů, kterými se partneři dorozumívají v situaci, kdy nemohou mluvit.", "Sdělením „mezi řádky“, kdy vysílač spoléhá na zkušenosti, znalosti, inteligenci a důvtip přijímače. Předpokládá, že si domyslí část zprávy, kterou nemohl otevřeně formulovat.", "Mimikou obličeje, gesty, pohledem, postojem a polohou těla a tónem i zabarvením hlasu jsou obsahu verbálního sdělení v dialogu přidávány dodatečné informace. Tímto způsobem je v dialogu předáváno až 50 % informací.", "Mimoverbální komunikace je emocionálním doplňkem předávané zprávy a jejím prostřednictvím vysílač sděluje přijímači pocity, které doprovázejí verbální komunikaci."], correct: 2 },
+      { id: 77, topic: "Týmy, komunikace & vedení", starred: true, q: "Co je hlavním kritériem při uplatnění pozitivní komunikace?", options: ["Zaměřit v dialogu prioritně pozornost na problém, který je obsahem přenášené zprávy; vyvarovat se orientace na osobu příjemce.", "Vyloučit osobní zaujatost z procesu komunikace, vyjadřovat se striktně nezúčastněně a objektivně hodnotit obsah předávané zprávy.", "Je to snaha nevzbudit negativní reakce partnera v komunikaci, které by mu bránily přijmout předávanou zprávu v nezkreslené podobě.", "Vyhnout se přenosu informací, které by mohly negativně ovlivnit reakci příjemce na obsah zprávy."], correct: 0 },
+      { id: 78, topic: "Týmy, komunikace & vedení", starred: false, q: "Co brání manažerům v ochotě delegovat část svých pravomocí?", options: ["Vesměs obava o ztrátu svého vlivu na pracovní kolektiv, zejména v případě, kdy opory jeho mocenské autority spočívají na obecném povědomí jeho nepostradatelnosti a nezastupitelnosti v jakémkoliv rozhodování v oblasti jeho pravomocí. S tím souvisí i obava o ztrátu určitých výhod, které jsou s výkonem mocenské autority spojené.", "Mnohdy je to (a většinou vědomě nepřiznaná) obyčejná lidská závist: proč mám dát příležitost k odměně za to, co mohu docela dobře udělat sám, někomu jinému?", "Je to především obava, že podřízení se nedokáží s delegací vyrovnat podle jeho představ a on tak bude zodpovědný za výsledky, které nemohl ovlivnit, protože se svého vlivu na jejich vznik dobrovolně vzdal.", "Neochota podřízených převzít určitou zodpovědnost, přesahující rámec jejich smluvně daných pracovních povinností."], correct: 0 },
+      { id: 79, topic: "Týmy, komunikace & vedení", starred: true, q: "Jaké pozitivní výsledky má přenesení pravomocí na podřízené?", options: ["Přenesení pravomoci na podřízeného téměř ve všech případech zvyšuje jeho sebedůvěru, dává mu pocit větší významnosti, vyvolává jeho větší pracovní zaujetí a také mu poskytuje větší potěšení z práce.", "V intelektuálně vyspělých a soudržných pracovních kolektivech je přenesení pravomocí na podřízené doprovázeno větším pracovním zaujetím jeho členů a zintenzivněním jejich vzájemné spolupráce.", "Je to mylná představa. Přenesení některých pravomocí na podřízené vyvolává spíše jejich protesty na zvyšování jejich již beztak vysokého pracovního zatížení.", "Má jen ve výjimečných případech ambiciózních jedinců, kteří v tom vidí příležitost k rychlejšímu postupu a podávají proto vyšší pracovní výkony za stejnou mzdu."], correct: 0 },
+      { id: 80, topic: "Týmy, komunikace & vedení", starred: false, q: "Jak se mění úloha manažera při posilování zodpovědnosti podřízených?", options: ["Přenesením většiny rutinních rozhodování na podřízené se manažerovi uvolňuje prostor pro řešení koncepčních a neobvyklých problémů.", "Úloha manažera se prakticky nijak nemění, i nadále musí plánovat a organizovat podnikatelské aktivity organizace, vést své spolupracovníky k plnění plánovaných úkolů a kontrolovat i řídit jejich pracovní nasazení.", "Posilování zodpovědnosti podřízených klade na manažera zvýšené pracovní nároky; to, co dříve udělal rychle a sám, musí dělat i nadále a současně přitom ještě vést, radit a také kontrolovat činnost pracovníka, jehož zodpovědnost posílil.", "Dochází k proměně podstaty manažerova působení: z nekritizovatelného a neomylného bosse se stává kouč, rádce a spolupracovník."], correct: 3 },
+      { id: 81, topic: "Moc, stres & time-management", starred: false, q: "Musí být manažer v dobré fyzické kondici?", options: ["Nemusí, je to jen vžitá pověra. Důležité je, aby racionálně uvažoval a dokázal se rozhodnout. K tomu fyzickou kondici nepotřebuje. Stačí mu zdravý selský rozum.", "Musí být v dobré psychické kondici, aby snášel vysokou úroveň stresů ze své role. To je bez dobré fyzické kondice prakticky neuskutečnitelné.", "Je lepší, když je, ale není to nezbytné.", "Musí. Součástí image manažera je i určitý vzhled, založený na dobré fyzické kondici."], correct: 1 },
+      { id: 82, topic: "Týmy, komunikace & vedení", starred: false, q: "Je schopnost sebekritického hodnocení pro manažera klíčovou?", options: ["Ano. Bez sebekritického hodnocení svých silných stránek a slabin není schopen odhadnout své možnosti plnit uložené úkoly.", "Nejenom pro něj samotného, ale pro celý kolektiv jeho podřízených, kteří jsou na jeho schopnosti posoudit své možnosti a ambice bezprostředně závislí.", "Není. Pro jeho úspěch jsou potřebné kompetence, nikoliv váhání nad jejich dostatečnou úrovní.", "Je důležitá, nikoliv však klíčová. Pokud manažer nadhodnotí či naopak podcení své schopnosti, mohou ho na to upozornit buď nadřízení anebo přátelé."], correct: 1 },
+      { id: 83, topic: "Týmy, komunikace & vedení", starred: false, q: "Musí manažer naplňovat očekávání svých podřízených?", options: ["Nemusí. Podřízení si nemohou vybírat, jakého by chtěli nadřízeného; mohlo by to narušit vnitřní kázeň v organizaci.", "Je to vhodné. Manažer by měl usilovat o dosažení co nejvyšší hodnoty svého skóre kompatibility.", "Ne. Podřízení se musí přizpůsobit stylu nadřízeného, nikoliv naopak.", "Musí. Jinak je nedokáže přesvědčivě vést při plnění pracovních úkolů."], correct: 1 },
+      { id: 84, topic: "Moc, stres & time-management", starred: false, q: "Co charakterizuje způsoby prosazování mocenské autority manažera?", options: ["Nekompromisnost, trvání na provedení přijatého rozhodnutí.", "Vhodné používání pravomoci odměňovat a trestat podřízené.", "Respektování zájmů podřízených, snaha vytvořit pro ně příznivé pracovní podmínky i prostor pro uplatnění vlastních námětů a nápadů při plnění pracovních úkolů.", "Respektování skutečnosti, že mocenská autorita je věcí „společenské dohody“, jejíž platnost je relativní a dynamicky se vyvíjí."], correct: 3 },
+      { id: 85, topic: "Moc, stres & time-management", starred: false, q: "Které zdroje moci musí mít manažer trvale pod kontrolou?", options: ["Manažer musí kontrolovat všechna rozhodnutí svých podřízených.", "Musí si ponechat ve své pravomoci přidělování omezených zdrojů, přístup k informacím, spoluúčast na zásadních rozhodnutích a vedení v neurčitých situacích.", "Nesmí připustit, aby jeho podřízení jednali s jeho nadřízenými bez jeho osobní přítomnosti u tohoto jednání.", "Musí zajistit, aby veškerá rozhodnutí, která učiní jeho podřízení, podléhala jeho schválení."], correct: 1 },
+      { id: 86, topic: "Moc, stres & time-management", starred: false, q: "Jak se může manažer bránit vlastním tendencím ke zneužívání moci?", options: ["Být dostatečně sebekritický ke svým rozhodnutím a udržet si od nich myšlenkový odstup.", "Konzultovat některá rozhodnutí se svými podřízenými.", "Delegovat část rozhodovacích pravomocí svým podřízeným.", "Nepodléhat lichocení svých podřízených."], correct: 0 },
+      { id: 87, topic: "Moc, stres & time-management", starred: false, q: "Co je nejdůležitější pro závěr kariéry manažera?", options: ["Připravit za sebe kvalitního nástupce.", "Dokončit všechny rozpracované úkoly.", "Nastolit podmínky, abych byl nepostradatelný.", "Odejít se ctí a uklizeným stolem."], correct: 0 },
+      { id: 88, topic: "Moc, stres & time-management", starred: false, q: "Na jakých zásadách je založen time-management?", options: ["Stanovení pevné kostry týdenního časového rozvrhu a přiřazení úkolů do volných míst tohoto rozvrhu podle jejich významu a urgentnosti.", "Efektivní time-management musí poskytnout manažerovi dostatek prostoru k tomu, aby se mohl soustředit na řešení důležitých a naléhavých úkolů. Ostatní úkoly musí delegovat na své podřízené.", "Sestavení denního pracovního režimu manažera respektuje prioritu mezi uloženými úkoly v tom, že nejdříve musí být vyřízeny záležitosti urgentní, pak naléhavé.", "Time-management vychází z členění úkolů manažera do čtyř kategorií: důležité-spěchající, důležité-nespěchající, nedůležité-spěchající a nedůležité-nespěchající. Podle priorit každé z uvedených kategorií je jednotlivým úkolům přiděleno místo v časovém rozvrhu manažera, který musí mít zhruba 10% rezervu na neočekávané úkoly."], correct: 3 },
+      { id: 89, topic: "Moc, stres & time-management", starred: false, q: "Jakým úkolům musí manažer věnovat prioritní pozornost?", options: ["Pořadí plnění pracovních úkolů si musí každý manažer stanovit vždy ráno, kdy ví, v jaké kondici se daný den nachází, a k čemu je proto dobře disponován. Jiné úkoly, pokud to jejich charakter dovoluje, může odložit na příhodnější dobu.", "Priority v přidělování pozornosti manažera uloženým úkolům se řídí čtyřmi kritérii: významnost, naléhavost, delegace a spolupráce. Vyšší priority mají ty úkoly, které jsou významné a naléhavé, nejvyšší pak ty z nich, které vyžadují spolupráci s jinými útvary. Úkoly, které je možné delegovat, by měl manažer pouze monitorovat, nikdy by je neměl provádět sám.", "Nejvyšší prioritu mají vždy stížnosti zákazníků. Udržení jejich spokojenosti je nejvíce důležité. Jsou to jen a jen oni, kdo je zdrojem příjmů organizace.", "Nejdříve je nutné vyřídit to, co je předem dohodnuto a začleněno do pracovního rozvrhu (schůzky, porady apod.). Dále pak věci, které jsou vyžadovány ze strany nadřízených."], correct: 1 },
+      { id: 90, topic: "Moc, stres & time-management", starred: false, q: "Proč je vhodné stanovit si rozumný termín ukončení každého úkolu?", options: ["Bez určitých konkrétních bodů pracovního programu není jeho plnění dobře kontrolovatelné. Termín ukončení úkolu je zároveň i termínem jeho kontrolního hodnocení.", "Člověk má přirozenou tendenci neustále upravovat a vylepšovat výsledky své práce. Není-li stanoven závazný termín „odevzdání“ těchto výsledků, zmíněné tendenci vždy podvědomě ustupuje, místo toho, aby začal s řešením nového úkolu.", "Denní rozvrh je vlastně určitou specifickou formou plánu činnosti manažera. Pro sestavení plánu je významné uvést do souladu kapacitní nároky uložených úkolů s kapacitními možnostmi jejich nositele.", "Dokončí-li manažer úkol mnohem dříve než si naplánoval, je to výrazným signálem pro to, aby znovu prověřil kvalitu získaných výsledků (v souladu s pořekadlem: „práce kvapná, málo platná!“)."], correct: 1 },
+      { id: 91, topic: "Moc, stres & time-management", starred: false, q: "Proč je pro manažera důležité mít dlouhodobé cíle?", options: ["Každé pracovní úsilí musí být konzistentní, tento rozměr mu poskytuje pouze představa o dlouhodobých cílech, na dosažení těchto cílů musí být vyvíjena sekvenčně slučitelná aktivita.", "Manažer je do značné míry stratég. Strategie je vždy dlouhodobou, proto musí mít manažer alespoň obecné povědomí o cílech, k nimž strategie směřuje.", "Každý člověk, a manažer není žádnou výjimkou, pracuje efektivněji, když je mu známo, kam jeho pracovní úsilí směřuje. Proto je lepší, není to však nezbytné, když jsou mu dlouhodobé cíle známy.", "Není to důležité. Manažer se musí umět rozhodovat rychle a věcně. Jeho úkolem je řešit aktuální problémy, ne uvažovat o tom, co bude ve vzdálené budoucnosti. Ta se stejně bude od dnešních předpokladů lišit."], correct: 0 },
+      { id: 92, topic: "Moc, stres & time-management", starred: false, q: "Může si manažer vymezit místo a dobu, kde a kdy nebude vyrušován?", options: ["Dokonce musí. Jen tak může soustředěně a nerušen řešit důležité a spěchající úkoly, které vyžadují delší pracovní soustředění. Jeho podřízení, ale i nadřízení by měli tuto skutečnost respektovat; naopak manažer by svou nedosažitelnost měl směrovat mimo dobu největší aktivity kontaktů uvnitř i navenek firmy.", "Jen ve výjimečných případech. Každodenní pracovní úkoly si totiž vyžadují jeho pozornost; nikdy neví, kdy se přitom mohou vyskytnout problémy, které si vyžádají jeho aktivní zásah.", "Může. Umožní mu to na chvíli se vzdálit tlaku každodenních problémů a pohlédnout na jejich naléhavost z nadhledu. Musí však být kdykoliv dosažitelný.", "Nemůže. Manažer musí být kdykoliv k dispozici svým nadřízeným; jejich požadavky nelze odkládat, jinak by to mohlo negativně ovlivnit jeho další kariéru."], correct: 0 },
+      { id: 93, topic: "Moc, stres & time-management", starred: false, q: "Jaké myšlenkové bariéry se vyskytují v procesech manažerského rozhodování?", options: ["Především setrvačnost v myšlení, překážka pro tvůrčí přístupy a živná půda pro aplikaci osvědčených rozhodovacích stereotypů. Navíc podpořená sebeuspokojením manažera z minulých úspěchů, které ho často vede ke zjednodušování problémů, před jejichž řešení je postaven.", "Pod tlakem nedostatku času se někdy manažeři uchylují k aplikaci rozhodovacích heuristik, aniž by si tuto skutečnost v plném rozsahu uvědomovali a výsledky svého rozhodování považují za korektní a racionální.", "Je to spoléhání na minulé zkušenosti, aplikace určitých myšlenkových stereotypů, které mnohdy brání koncepčnímu posouzení problému, o jehož neotřelém a původním řešení má být rozhodnuto.", "Nedostatek zkušeností a sebedůvěry, anebo i snaha o zalíbení se, vede některé manažery k tomu, že při svém rozhodování nevěnují největší pozornost jádru věcného problému, ale spíše tomu, co od nich očekává jejich nadřízený."], correct: 0 },
+      { id: 94, topic: "Moc, stres & time-management", starred: false, q: "Jaký je rozdíl mezi kreativitou a inteligencí člověka?", options: ["Kreativita je první fází procesu odhalování nového, inteligence je závěrečnou fází tohoto procesu - činí nové aplikovatelným.", "Kreativní procesy jsou podvědomé a tudíž intuitivní. Inteligentní myšlení je založeno na schopnosti využívat znalosti a je proto vysoce racionální - viz Descartovo: „Myslím, tedy jsem“.", "Kreativní myšlení je divergentní, hledá odlišnosti v interpretaci známého. Inteligence je konvergentní, usiluje o začlenění neznámého do známého.", "V podstatě žádný. Inteligentní člověk je kreativní, kreativní nápady musí být proveditelné; musí být podpořeny inteligentními úvahami."], correct: 2 },
+      { id: 95, topic: "Moc, stres & time-management", starred: false, q: "Je kreativita spojena s nekázní a nezodpovědností?", options: ["Otázka je špatně položena. Pro kreativní lidi jsou pojmy jako kázeň a zodpovědnost irelevantní, jsou to vlastně po celý život hravé děti.", "Není. Kreativní jedinci vyznávají jiný systém hodnot, což se někdy projevuje jejich chováním, poněkud odlišným od respektovaných norem. Ve své práci jsou však naopak velmi ukáznění a naprosto zodpovědní.", "Ne vždy. Záleží na podmínkách, které jsou pro kreativitu vytvořeny. Separace kreativních jedinců od ostatních pracovníků organizace zabrání tomu, aby se spolu s jejich nápady šířily i jejich nectnosti.", "Většinou ano, je to cena, kterou organizace musí zaplatit za angažování kreativních lidí."], correct: 1 },
+      { id: 96, topic: "Moc, stres & time-management", starred: false, q: "Které faktory jsou rozhodující při budování mocenské pozice manažera?", options: ["K dosažení určité mocenské pozice musí manažer získat vhodné spojence - leadery i následovníky. S jejich pomocí dosáhne svého cíle mnohem snáz než lépe disponovaný jedinec, který nemá žádné spojence.", "Především vysoká odbornost, spojená s osobní přitažlivostí - kouzlem osobnosti a podporovaná vysokým pracovním úsilím. Získání mocenské pozice je však spojeno i s tím, že jedinec o ní usilující se musí projevit jako důvěryhodná osobnost.", "Vytrvalost a houževnatost. Jedinec, který o něco usiluje a je si vědom důvodů, které ho k tomu vedou, nesmí polevit. Pak je za svou vytrvalost odměněn.", "Při budování vlastní mocenské pozice potřebuje manažer získat podporu vrcholového vedení organizace anebo zástupců jejího majoritního vlastníka."], correct: 1 },
+      { id: 97, topic: "Moc, stres & time-management", starred: false, q: "Jaké strategie jsou používány při posilování vlastní mocenské pozice?", options: ["Trpělivě a houževnatě pracovat, plnit přesně a iniciativně uložené pracovní úkoly. Využívat přitom každé příležitosti k pomoci nadřízeným, kteří rozhodují o další profesionální kariéře podřízených manažerů.", "Vyhledat si vhodné spojence a zajistit si jejich podporu určitými sliby, ústupky a vzájemnými úsluhami.", "Použít strategii tří R. Tam, kde je to účelné, zastrašovat (retribuce). Tam, kde je to efektivní, uzavřít spojenectví na bázi vzájemných výhod a podpory (reciprocita). A tam, kde je to akceptovatelné, přesvědčit o svých kvalitách (racionalita).", "Nekompromisně se prosadit. Využít každé příležitosti k prokázání svých odborných a vůdcovských kvalit a získat tak pověst vlastní nezastupitelnosti a nepostradatelnosti."], correct: 2 },
+      { id: 98, topic: "Moc, stres & time-management", starred: false, q: "Jak obhájit vlastní nezávislost?", options: ["Důsledně se řídit vlastní hodnotovou orientací, nedávat příležitost k odhalení vlastních slabin, aby toho nemohli zneužít ve svůj prospěch.", "Vytvářet spojenectví s ostatními manažery na vztahu vzájemné nezávislosti, nebát se názorové konfrontace s jinými, byť i výše postavenými, a aktivně odporovat jednání, s kterým nesouhlasím a nejsem ho ochoten tolerovat.", "Na nikoho se nevázat (ani profesionálně, ani emocionálně), jít neúhybně za svým cílem a nebát se odstranit z cesty ty, kteří překážejí.", "Nenechat si od nikoho nic líbit. Podle možností použít odvetná opatření anebo pasivní rezistenci."], correct: 1 },
+      { id: 99, topic: "Moc, stres & time-management", starred: false, q: "Jaké faktory pozitivně zvyšují psychickou odolnost manažera?", options: ["Jsou to tři skupiny faktorů: fyziologické - dodržování zásad správné životosprávy, psychologické - udržování duševní hygieny a sociální - opora v rodinném zázemí a přátelských vztazích.", "Především správná životospráva, zachovávání fyziologické rovnováhy organismu prostřednictvím racionálních stravovacích návyků, dodržování pravidelného režimu spánku a pěstováním pohybových aktivit.", "Úspěšné zvládání stresových situací, trénink vlastní psychické odolnosti v zátěžových situacích.", "Udržování společenských styků s kolegy, diskuse o společných problémech a vzájemná profesionální podpora."], correct: 0 },
+      { id: 100, topic: "Moc, stres & time-management", starred: false, q: "Které jsou kritické faktory v životosprávě manažera?", options: ["Pracovní přetížení a z něj vyplývající nedostatek času pro rodinu a společenské kontakty.", "Potlačení vlastních koníčků a ztráta schopnosti věnovat pozornost jiným než pracovním problémům.", "Nedostatečný odpočinek, málo fyzických pohybových aktivit a nesprávné stravovací návyky.", "Nepravidelná strava, kouření, konzumace alkoholických nápojů, návyk na psychofarmaka."], correct: 2 },
+      { id: 101, topic: "Týmy, komunikace & vedení", starred: false, q: "Co charakterizuje charismatického vůdce?", options: ["Jeho schopnost mít a sdělit svou vizi budoucnosti podřízeným, jeho ochota podněcovat tvůrčí iniciativu všech podřízených a jeho podpora jejich pracovnímu úsilí.", "Ustoupí do pozadí, když se daří, a adresně poukazuje na všechny, kteří k úspěchu přispěli", "Kouzlo osobnosti, ochota ostatních následovat ho jako vůdce", "Umí naslouchat svým podřízeným, najít pro ně pomoc i slovo útěchy"], correct: 0, note: "Duplicitní varianta otázky č. 62 s jiným pořadím možností." },
+      { id: 102, topic: "Kvantitativní metody & CPM", starred: true, q: "Při výhradně pozitivním postoji k riziku (v rámci rozhodování v podmínkách neurčitosti), která metoda je vhodná?", options: ["Hurwitz", "Váženého součtu", "Minimax", "Laplace"], correct: 0, note: "Hurwiczovo (Hurwitzovo) kritérium pro koeficient optimismu α = 1 odpovídá čistě optimistickému (maximax) přístupu." },
+      { id: 103, topic: "Týmy, komunikace & vedení", starred: false, q: "Styl řízení je v podstatě ovlivňován postojem vedoucího pracovníka k rozhodovacím pravomocem podřízených pracovníků.", options: ["Nepravda", "Pravda"], correct: 1 },
+      { id: 104, topic: "Moc, stres & time-management", starred: false, q: "Strategie malých zisků je jednou z možností eliminace stresu.", options: ["Pravda", "Nepravda"], correct: 0 },
+      { id: 105, topic: "Teorie motivace, etika & IS", starred: false, q: "Při provádění pracovních činností ovlivňují postoje následné chování, které směřuje k jednání:", options: ["politickému, nebo etiko-morálnímu", "pragmatickému, nebo ekonomicko-morálnímu", "pragmatickému, nebo eticko-morálnímu"], correct: 2 },
+      { id: 106, topic: "Teorie motivace, etika & IS", starred: false, q: "Maslowova hierarchie potřeb zahrnuje následující stupně:", options: ["fyziologické potřeby, potřeby bezpečí, uznání, sounáležitosti, seberealizace", "fyziologické potřeby, potřeby bezpečí, potřeba respektu, lásky, seberealizace", "fyziologické potřeby, potřeby bezpečí, potřeby sounáležitosti, uznání, seberealizace"], correct: 2, note: "Pozor na pořadí: sounáležitost je před uznáním!" },
+      { id: 107, topic: "Týmy, komunikace & vedení", starred: false, q: "Interpersonální kompatibilitu můžeme posoudit dle následujících hledisek:", options: ["sociální, interpersonální, komunikační", "reciproční, postojové, akceptační", "reakční, empatické, akcelerační"], correct: 1 },
+      { id: 108, topic: "Kvantitativní metody & CPM", starred: false, q: "Při averzi k riziku (v rámci rozhodování v podmínkách neurčitosti), která metoda je vhodná?", options: ["Hurwitz", "Laplace", "Minimax", "Váženého součtu"], correct: 2 },
+      { id: 109, topic: "Teorie motivace, etika & IS", starred: false, q: "Organizační etika je v zásadě složena ze tří složek - Morálky, Erudice a její Aplikace.", options: ["Pravda", "Nepravda"], correct: 0 },
+      { id: 110, topic: "Týmy, komunikace & vedení", starred: false, q: "Členové pracovní skupiny/týmu jsou spojováni vzájemnou komunikací, normami, vzájemným očekáváním a společně vykonávanou činností.", options: ["Nepravda", "Pravda"], correct: 1 },
+      { id: 111, topic: "Struktura, změna & kultura", starred: false, q: "Firemní kultura vychází z dlouhodobých cílů organizace a určuje možné cesty k jejich naplnění.", options: ["Nepravda", "Pravda"], correct: 1 },
+      { id: 112, topic: "Teorie motivace, etika & IS", starred: false, q: "Vroomova teorie očekávání je založena na:", options: ["vztahu mezi úsilím, které pracovník projevuje při plnění pracovních úkolů a očekáváním odměny, kterou za toto úsilí dostane", "vztahu mezi očekávanými pracovními podmínkami a nespokojeností v případě, že nedosahují odpovídající úrovně", "vztahu mezi úsilím, které pracovník projevuje při plnění pracovních úkolů a očekáváním odměny, kterou za toto úsilí dostane, a to při apriorním hodnocení dosažitelnosti cíle"], correct: 2 },
+      { id: 113, topic: "Struktura, změna & kultura", starred: false, q: "Mezi základní principy organizování patří:", options: ["plánování, délka práce, kontrola", "dělba práce, specializace, koordinace", "synergický efekt, týmová práce, koordinace"], correct: 1 },
+      { id: 114, topic: "Týmy, komunikace & vedení", starred: false, q: "Jaké funkční role v organizaci rozlišujeme?", options: ["Sekvenční a Paralelní", "Plánování, Organizační, Kontrolní", "Informační, Interpersonální, Rozhodovací"], correct: 2 },
+      { id: 115, topic: "Základy managementu", starred: false, q: "Rozhodující úlohu v organizačních systémech sehrávají hmotné-energetické vazby, které rozhodují o konečných výsledcích smíšených systémů.", options: ["Nepravda", "Pravda"], correct: 0, note: "Rozhodující úlohu mají vazby informační a lidský/personální faktor, nikoli pouze hmotně-energetické." },
+      { id: 116, topic: "Základy managementu", starred: false, q: "Souvislost mezi hodnotovým a finančním pojetím organizace spočívá v tom, že vlivem směnných transformací lze (z čistě ekonomického hlediska) považovat finanční zdroje za ekvivalent ostatních externích zdrojů.", options: ["Nepravda", "Pravda"], correct: 1 },
+      { id: 117, topic: "Kvantitativní metody & CPM", starred: false, q: "Dvouúrovňové faktoriální návrhy (bez replikací) se třemi faktory mají maximální počet pokusů:", options: ["3", "6", "9", "8"], correct: 3, note: "2³ = 8 pokusů." },
+      { id: 118, topic: "Struktura, změna & kultura", starred: false, q: "Systém organizace vyjadřuje vlastnosti organizačních útvarů, řízených podle principu dělby práce k provádění všech činností nutných pro dosažení strategických cílů organizace.", options: ["Pravda", "Nepravda"], correct: 0 },
+      { id: 119, topic: "Základy managementu", starred: false, q: "Hodnotové pojaté zdroje působí na transformaci shora dolů, finanční zdola nahoru.", options: ["Pravda", "Nepravda"], correct: 1, note: "Je to naopak – finanční zdroje působí shora dolů, hodnotové (věcné) zdola nahoru." },
+      { id: 120, topic: "Kvantitativní metody & CPM", starred: false, q: "Logické řízení v podniku je podmnožinou jaké kategorie řízení?", options: ["Diskrétní řízení", "Analogové a diskrétní řízení", "Žádné", "Analogové řízení"], correct: 0 },
+      { id: 121, topic: "Základy managementu", starred: false, q: "Součásti systémového pojetí organizace jsou:", options: ["externí vstupy, interní zdroje, transformace, hodnota, směna a peněžní tok", "energetické zdroje, hmotné/materiální zdroje, personální zdroje, transformace, hodnota (produkt)", "energetické zdroje, hmotné/materiální zdroje, personální zdroje, transformace, produkt, směna a peněžní tok"], correct: 0 },
+      { id: 122, topic: "Moc, stres & time-management", starred: false, q: "Poziční složka může nabývat následujících pěti kategorií:", options: ["autoritativní, úniková, kompromisní, adaptační, konsensuální", "adhokrativní, reverzní, záložní, kooperativní, příjmová", "adaptivní, aplikační, nouzová, zájmová, společná"], correct: 0 },
+      { id: 123, topic: "Základy managementu", starred: false, q: "Produkt představující výstup z určitého vnitřního transformačního procesu, na jehož provádění se spolupodílejí všechny disponibilní interní zdroje, vzniká v uzavřeném systému organizace.", options: ["Pravda", "Nepravda"], correct: 1, note: "Organizace je otevřený systém interagující s okolím." },
+      { id: 124, topic: "Moc, stres & time-management", starred: false, q: "Mezi dotazníkové metody měření stresu patří Holmesova metoda.", options: ["Pravda", "Nepravda"], correct: 0 },
+      { id: 125, topic: "Moc, stres & time-management", starred: false, q: "Stres, který způsobuje fyzické či psychické selhání, se nazývá:", options: ["Distres", "Hypostres", "Hyperstres"], correct: 2, note: "Hyperstres je přetížení přesahující adaptační schopnost jedince a vedoucí k fyzickému či psychickému selhání." },
+      { id: 126, topic: "Kvantitativní metody & CPM", starred: false, q: "Faktoriální návrh pro podnikové řízení se používá pro:", options: ["snížení systematických účinků", "stabilizaci lidských zdrojů", "stanovení citlivosti odezvy na nastavení faktorů", "nalezení robustní produkce"], correct: 2 },
+      { id: 127, topic: "Teorie motivace, etika & IS", starred: false, q: "Výkonnost pracovníka je dána funkcí součinu relevantních schopností a intenzitou stimulů.", options: ["Pravda", "Nepravda"], correct: 0 },
+      { id: 128, topic: "Teorie motivace, etika & IS", starred: false, q: "Fyziologické potřeby jsou v případě pracovní motivace naplněny přijatelnými pracovními podmínkami, jako je např. pracovní prostor, teplota, osvětlení, klimatizace, ergonomické aspekty.", options: ["Nepravda", "Pravda"], correct: 1 },
+      { id: 129, topic: "Moc, stres & time-management", starred: false, q: "Co je to stresor?", options: ["Něco, z čeho má člověk stres", "Člověk, který stresuje", "Spouštěč stresové reakce"], correct: 2 },
+      { id: 130, topic: "Struktura, změna & kultura", starred: false, q: "Organizační kultura je popsána modelem „7 S“, který zahrnuje složky:", options: ["struktura organizačních vazeb, systém organizace, strategie organizace, schopnosti pracovníků, spolupráce jednotlivých prvků organizace, styl řízení, stav firmy/kultury", "styl řízení, strategie organizace, struktura organizačních vazeb, systém organizace, schopnosti pracovníků, sdílení hodnot a cílů, stav firemní kultury", "styl řízení, struktura organizačních vazeb, systém organizace, strategie organizace, synergický efekt, specializovaná pracoviště, stav firemní kultury"], correct: 1 },
+      { id: 131, topic: "Týmy, komunikace & vedení", starred: false, q: "V rámci organizace rozlišujeme tři směry komunikace:", options: ["rustikální, sociální, industriální", "vertikální, horizontální, diagonální", "vizuální, auditivní, haptickou"], correct: 1 },
+      { id: 132, topic: "Teorie motivace, etika & IS", starred: false, q: "Stimul má žádoucí účinek jenom tehdy, když je v souladu s motivačním profilem člověka a situací, ve které se nachází.", options: ["Nepravda", "Pravda"], correct: 1 },
+      { id: 133, topic: "Týmy, komunikace & vedení", starred: false, q: "Synergický efekt plynoucí z týmové práce lze vyjádřit jako:", options: ["1 + 1 = 2", "1 + 1 = 3", "1 + 1 = 1"], correct: 1 },
+      { id: 134, topic: "Kvantitativní metody & CPM", starred: false, q: "Síla faktoru B při 2-úrovňovém návrhu 2 faktorů A a B (bez replikací) se stanoví jako:", options: ["B = (a + ab - b - (1)) / 2", "B = (ab + a + b + (1)) / 2", "B = (ab + b - a - (1)) / 2", "B = (ab + (1) - a - b) / 2"], correct: 2, note: "Členy s faktorem B (ab, b) mají znaménko +, ostatní (a, (1)) znaménko −." },
+      { id: 135, topic: "Moc, stres & time-management", starred: false, q: "Řešení organizačního konfliktu má v zásadě tři způsoby:", options: ["kompromis, vstřícnost, příkaz", "spolupráce, kompromis, konsensus", "příkaz, kompromis, konsensus"], correct: 2 },
+      { id: 136, topic: "Teorie motivace, etika & IS", starred: false, q: "Stimulace představuje vnitřní proces utváření cílů.", options: ["Pravda", "Nepravda"], correct: 1, note: "Vnitřní proces je motivace; stimulace je vnější podněcování." },
+      { id: 137, topic: "Týmy, komunikace & vedení", starred: false, q: "Důsledkem autoritativního řízení je delegování rozhodovací pravomoci shora dolů, tj. je přísně vymezena z nadřazené úrovně.", options: ["Nepravda", "Pravda"], correct: 1 },
+      { id: 138, topic: "Základy managementu", starred: false, q: "(Moodle – Úloha 9) Manažer, který efektivně řídí separátní procesy v oboru, dále úkoluje jednotlivce v krátkém horizontu, má jaký typ manažerských dovedností?", options: ["Administrativní", "Technické", "Mezilidské", "Organizační"], correct: 3, note: "Doplněno z oddílu 4A (Moodle): řízení separátních procesů a krátkodobé úkolování odpovídá organizačním dovednostem." }
+    ];
+
+    const TOPICS = [
+      "Základy managementu",
+      "Kvantitativní metody & CPM",
+      "Struktura, změna & kultura",
+      "Týmy, komunikace & vedení",
+      "Moc, stres & time-management",
+      "Teorie motivace, etika & IS"
+    ];
+
+    // =========================================================================
+    // 2. OTEVŘENÉ OTÁZKY (OKRUHY 1–14)
+    // =========================================================================
+    const OPEN_GROUPS = [
+      {
+        title: "Okruh 1 – Úvod do OCH",
+        items: [
+          { q: "1.1 Vyjmenujte interní zdroje organizace a externí vstupy z okolí.", a: "Interní: energetické (EI), hmotné (HI), informační (II), personální (P). Externí vstupy: hmoty (HE), energie (EE), informace (IE). (sl. 9–10)" },
+          { q: "1.2 Pravda, nebo nepravda: organizace je uzavřený systém.", a: "Nepravda. Je to otevřený systém, který interaguje s okolím a jeho chování je kauzálně nestabilní. (sl. 11)" },
+          { q: "1.3 Který zdroj nelze v ustáleném stavu nahradit ostatními?", a: "Personální zdroj. Ostatní tři interní zdroje lze nahradit s nárůstem marginálních nákladů. (sl. 20)" },
+          { q: "1.4 Co je difúzní konkurence a proč z ní plyne význam lidského zdroje?", a: "Energetické a hmotné zdroje jsou rovnoměrně rozloženy a externí zdroje stejně dostupné. Jediným zdrojem konkurenční výhody je pak účinnější využití lidského potenciálu. (sl. 21)" }
+        ]
+      },
+      {
+        title: "Okruh 2 – Fuzzy přístup k jednotlivci",
+        items: [
+          { q: "2.1 Kolik pravidel má báze znalostí pro 3 vstupy se 3 hodnotami?", a: "hⁿ = 3³ = 27 pravidel. (sl. 76)" },
+          { q: "2.2 Vyjmenujte čtyři fáze poklesu pozornosti.", a: "Plná pozornost (t1), relaxace (t2), únava – somnolence (t3), usínání – hypnagogikum (t4) s možným mikrospánkem. (sl. 66–67)" },
+          { q: "2.3 Jak se odhaduje trojúhelníková funkce příslušnosti? Uveďte příklad pro MA.", a: "Třemi body: ještě nepatří (příslušnost 0), určitě patří (1), už nepatří (0). Pro MA: [0,0], [20,1], [40,0]. (sl. 72)" },
+          { q: "2.4 Která pásma EEG se používají a kterému stavu odpovídá α (alfa)?", a: "δ (delta) 0,5–3,5 Hz, θ (theta) 4–7 Hz, α (alfa) 8–13 Hz, β (beta) 14–30 Hz, γ (gama) 31–50 Hz. Alfa odpovídá zavřeným očím v bdělém stavu. (sl. 65)" }
+        ]
+      },
+      {
+        title: "Okruh 4 – Motivace a odměňování",
+        items: [
+          { q: "4.1 Vyjmenujte pět vrstev Maslowovy hierarchie potřeb s příkladem z organizace.", a: "Fyzické potřeby (prostředí, stravování), stabilita a bezpečí (jistota zaměstnání), společenské ocenění / sounáležitost (chci někam patřit), sebeúcta / uznání (úspěch), seberealizace (odborný růst, autonomie). (sl. 30–32)" },
+          { q: "4.2 Porovnejte teorii X a teorii Y (McGregor).", a: "X: člověk se práci vyhýbá, musí být nucen a kontrolován, nechce odpovědnost. Y: úsilí je přirozené, lidé se sami řídí k cílům, se kterými se ztotožní, a odpovědnost přijímají. Čím vyšší vzdělání, tím blíž Y. (sl. 34–35)" },
+          { q: "4.3 Jaká je nutná podmínka zařazení pracovníka do systému výkonnostních odměn?", a: "Celkový přírůstek odvedené práce A musí být kladný, A > 0. (sl. 44)" },
+          { q: "4.4 Napište vztah mezi hodnotou přírůstkové práce, výší prémie a frekvencí.", a: "H_A = H_P · f. (sl. 47)" },
+          { q: "4.5 Popište tři případy v Adamsově teorii spravedlnosti.", a: "Poměr výsledek/vstup pracovníka je větší než u kolegy (demotivující), stejný (motivující), menší (demotivující). (sl. 41)" },
+          { q: "4.6 Jaké typy mzdových struktur znáte?", a: "Stupnice mzdových tarifů (tarifní třídy), širokopásmová stupnice, progresivní nárůst podle způsobilostí a zkušeností, úkolová mzda. (sl. 53–55)" },
+          { q: "4.7 Pravda, nebo nepravda: peníze motivují nepřetržitě.", a: "Nepravda. Efekt peněz je krátkodobý. (sl. 41)" }
+        ]
+      },
+      {
+        title: "Okruh 5 – Zvládání stresu",
+        items: [
+          { q: "5.1 Čím se stresor liší od běžné situace?", a: "Má stejnou kvalitu, ale podstatně vyšší intenzitu vnímaného počitku, působí dostatečně dlouho a příjemce je v daný okamžik vnímavý. Vychýlí člověka ze stability a maximalizuje obrannou pohotovost. (sl. 80–81)" },
+          { q: "5.2 Vyjmenujte čtyři skupiny symptomů stresu.", a: "Chování, tělesné, emoční a mentální symptomy (podle Morrise). (sl. 91)" },
+          { q: "5.3 Jakou strategii zvolíte při vysoké pravděpodobnosti i závažnosti stresoru?", a: "Eliminovat možnost vzniku stresoru. Při nízké závažnosti následná likvidace, při malé pravděpodobnosti příprava nápravného opatření, jinak prevence. (sl. 95)" },
+          { q: "5.4 Jak se interpretuje výsledek Holmesova testu 150–199 bodů?", a: "Nízká pravděpodobnost onemocnění (9–33 %), vysoká odolnost proti stresu. (sl. 99)" },
+          { q: "5.5 Popište strategii malých zisků.", a: "Najít dílčí jev, který lze ovlivnit, změnit ho, najít další, zajistit soulad kauzálních souvislostí a vyhodnotit každý malý zisk i všechny dohromady. Potlačuje strach z neznámé budoucnosti. (sl. 104)" }
+        ]
+      },
+      {
+        title: "Okruh 6 – Individuální a interpersonální chování",
+        items: [
+          { q: "6.1 Vyjmenujte šest oblastí nástrojů řízení interpersonálního projevu.", a: "Organizační plánování, výběr pracovníků, systém odměňování, personální rozvoj, osobní rozvoj, interpersonální komunikace. (sl. 151–157)" },
+          { q: "6.2 Napište vzorec recipročního skóre a jeho kritickou hodnotu.", a: "|p_man − o_pod| + |p_pod − o_man|, obor (0; 2); hodnota nad 0,8 signalizuje nebezpečí nekompatibility. (sl. 161)" },
+          { q: "6.3 Jaký je obor hodnot postojového skóre a co znamená kladná hodnota?", a: "(−2; 2). Kladné hodnoty = rivalita o neformální mocenský status, záporné = apatie. Kritické hodnoty ±0,8. (sl. 162)" },
+          { q: "6.4 Co vyjadřuje akceptační skóre a kdy je problém?", a: "Míru emočního souladu při hodnocení uznání manažera: |p_man + o_man − p_pod − o_pod|. Nad 0,8 manažer není oblíbený pro přehnaný požadavek na uznání vlastní osoby. (sl. 163)" }
+        ]
+      },
+      {
+        title: "Okruh 8 – Etika v organizaci",
+        items: [
+          { q: "8.1 Vyjmenujte tři pilíře organizační etiky.", a: "Morálka, erudice, aplikace. (sl. 169–170)" },
+          { q: "8.2 Pravda, nebo nepravda: etický kodex má legislativní oporu a je právně vymahatelný.", a: "Nepravda. Je to společenská smlouva bez legislativní opory vymáhaná sociálním tlakem prostředí. (sl. 174)" },
+          { q: "8.3 Co je největším nebezpečím pro etické jednání?", a: "Ne nejistota při posuzování, ale pragmatické interpretace a pomalé, laxní vymáhání etických projevů. (sl. 170)" },
+          { q: "8.4 Kolika otázkami se ověřuje etická nenapadnutelnost rozhodnutí?", a: "Deseti. (sl. 171–173)" }
+        ]
+      },
+      {
+        title: "Okruh 9 – Komunikace a informace",
+        items: [
+          { q: "9.1 Vyjmenujte tři funkční role pracovníka.", a: "Informační, interpersonální a rozhodovací role. (sl. 176–178)" },
+          { q: "9.2 Kdo iniciuje komunikaci shora dolů?", a: "Vždy nadřízený, který volí čas, místo a formu. (sl. 184)" },
+          { q: "9.3 Vyjmenujte šest pravidel pozitivní komunikace.", a: "Zaměřit se na problém, ne na osobu; přizpůsobit formu příjemci; popisná, ne hodnotící; konkrétní obsah bez zobecňování; obsahově jednotná a časově konzistentní; v osobní rovině. (sl. 195)" },
+          { q: "9.4 Jaké tři úrovně má hierarchická struktura IS?", a: "Strategická (prosperita), taktická (konkurenceschopnost), operativní (produktivita). (sl. 200)" },
+          { q: "9.5 Vyjmenujte typy IS.", a: "TPS, PCS, OAS, KWS, MIS, DSS, ESS. (sl. 203)" },
+          { q: "9.6 Vysvětlete diagonální komunikaci a uveďte příčiny.", a: "Nadřízený se zajímá o práci podřízeného z jiného oddělení. Příčiny: dočasný význam úzkého specialisty nebo společná neobvyklá záliba. (sl. 188)" }
+        ]
+      },
+      {
+        title: "Okruh 10 – Kombinační funkce",
+        items: [
+          { q: "10.1 Kolik kombinačních stavů má příklad s pojišťovnou a proč?", a: "2⁴ = 16 (čtyři dvouhodnotové proměnné P1, P2, P3, H). (sl. 123)" },
+          { q: "10.2 Co znamená M = 0 a M = 1?", a: "M = 0 manažer provede akční zásah, M = 1 je pasivní. (sl. 121)" },
+          { q: "10.3 Napište zjednodušenou kombinační funkci.", a: "M = H · (P2·P3 + P1·P3 + P1·P2). (sl. 135)" },
+          { q: "10.4 Proč se zvolila syntéza A (součet součinů)?", a: "Stačí 4 řádky s výstupem 1, zatímco syntéza B by potřebovala 12 řádků s výstupem 0. (sl. 129–134)" },
+          { q: "10.5 Jaké tři typy vazeb se rozlišují?", a: "Logická (zásah/nezásah), spojitá (nepřetržité sledování) a diskrétní (pravidelná kontrola). (sl. 112–116)" }
+        ]
+      },
+      {
+        title: "Okruh 11 – Moc a politické vztahy",
+        items: [
+          { q: "11.1 Co znamená 3R a v čem je podstata každého principu?", a: "Retribuce (hrozba trestem), reciprocita (něco za něco), racionálnost (argumenty a fakta). (sl. 221–224)" },
+          { q: "11.2 Jak se bránit retribuční strategii?", a: "Využít vzájemné závislosti, přímá konfrontace opřená o osobní práva, spontánně aktivní rezistence proti agresivním jedincům. (sl. 227)" },
+          { q: "11.3 Jaké jsou čtyři personální faktory budování mocenské pozice?", a: "Odbornost, pracovní úsilí, důvěryhodnost, charisma. (sl. 215)" },
+          { q: "11.4 Kde je optimální úroveň mocenské pozice?", a: "Na vrcholu obrácené hyperboly: moc stačí k prosazení změny, ale nepotlačuje podněty podřízených. (sl. 211–214)" }
+        ]
+      },
+      {
+        title: "Okruh 12 – Konflikty a vyjednávání",
+        items: [
+          { q: "12.1 Jaké výsledky dává příklad dvou lupičů?", a: "Oba vypovídají 5+5 = 10 let; jeden vypovídá 0+10 = 10 let; nikdo nevypovídá 3+3 = 6 let. Individuální strategie dává 10 let, kooperativní 6. (sl. 289–293)" },
+          { q: "12.2 Čím se liší funkční a dysfunkční konflikt?", a: "Funkční jsou názorové rozpory o nejlepším řešení a signalizují inovační klima. Dysfunkční jsou rivalita a osobní rozmíšky, které rozbíjejí společný cíl. (sl. 296–297)" },
+          { q: "12.3 Vyjmenujte pět pozic řešení konfliktu.", a: "Úniková, adaptační, konsensuální, kompromisní, autoritativní. (sl. 299–300)" },
+          { q: "12.4 Vyjmenujte čtyři atributy vyjednaného partnerství.", a: "Vzájemná závislost; ochota a možnost přizpůsobení se; pochopení konfliktního bodu; možnost dohody a ochota ji realizovat. (sl. 290–293)" },
+          { q: "12.5 Které řešení konfliktu je jediné úplné?", a: "Konsenzus (příkaz a kompromis konflikt jen potlačí nebo omezí). (sl. 315)" }
+        ]
+      },
+      {
+        title: "Okruh 13 – Tým a sériové uspořádání kapacit",
+        items: [
+          { q: "13.1 Vyjmenujte čtyři faktory soudržnosti pracovního týmu.", a: "Funkční příbuznost činností; uspokojení individuální potřeby skupinou; nátlakový vliv skupiny na změny v prostředí; harmonie mezi členy při akceptaci skupinových zájmů. (sl. 237–238)" },
+          { q: "13.2 Vyjmenujte týmové role projekčního týmu.", a: "Formulátor-analytik, finišér-kompletovač, koordinátor, kontrolor-vyhodnocovač, kreativec-myslitel, realizátor, specialista, týmový pracovník, vyhledávač zdrojů. (sl. 241–242)" },
+          { q: "13.3 Vyjmenujte šest způsobů koordinace.", a: "Vzájemné přizpůsobování, přímý dohled, standardizace procesů, standardizace výstupů, standardizace dovedností, standardizace norem. (sl. 251–253)" },
+          { q: "13.4 Vyjmenujte tři typy uspořádání kapacit.", a: "Funkční, předmětové (produktové) a fixované. (sl. 318)" },
+          { q: "13.5 Co určuje délku cyklu linky?", a: "Úzké místo, tj. pracoviště s nejdelším úkolem (v příkladu B, 20 min). (sl. 323, 325)" }
+        ]
+      },
+      {
+        title: "Okruh 14 – Organizační změna, kultura, inovace",
+        items: [
+          { q: "14.1 Vyjmenujte krize vývoje organizace.", a: "Krize managementu, autonomnosti, řízení, informační krize a krize dalšího vývoje. (sl. 268–271)" },
+          { q: "14.2 Vyjmenujte pět přesunů pracovníka při organizační změně.", a: "1 – na místo nadřízeného; 2 – na místo podřízeného; 3 – do jiné funkční oblasti o úroveň níže (horizontální přesun); 4 – asistent bývalého kolegy; 5 – odchod z organizace. (sl. 262–265, 303–304)" },
+          { q: "14.3 Jak se rozdělí plán organizační změny?", a: "20 % strategie a politika, 30 % struktura a technologie, 50 % příprava a motivace lidí. (sl. 308–310)" },
+          { q: "14.4 Jaké čtyři role aktérů organizační změny existují?", a: "Advokát, sponzor, nositel změny a cílový objekt. (sl. 308–310)" },
+          { q: "14.5 Jak lze měnit zvyklosti v organizační kultuře?", a: "Přizpůsobením existujících zvyklostí novým podmínkám nebo jejich náhradou přitažlivějšími. (sl. 315–316)" },
+          { q: "14.6 Vyjmenujte pět pohledů systematického inovačního myšlení.", a: "Eliminace prvku, znásobení prvku, rozdělení produktu na komponenty, rozšíření funkcí prvků, provázání s okolím. (sl. 281–282)" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. VÝPOČETNÍ ÚLOHY V1–V8 A DOPLŇKOVÁ TÉMATA 4B/4C
+    // =========================================================================
+    const CALC_PROBLEMS = [
+      {
+        id: "V1",
+        title: "Kompatibilita manažera a podřízeného",
+        task: "Hodnoty p / o: manažer – začlenění 0,6 / 0,5; moc 0,8 / 0,3; uznání 0,2 / 0,4. Podřízený – začlenění 0,4 / 0,1; moc 0,7 / 0,2; uznání 0,5 / 0,9. Spočítejte reciproční, postojové a akceptační skóre a interpretujte.",
+        solution: "• Reciproční = |0,6 − 0,1| + |0,4 − 0,5| = 0,5 + 0,1 = 0,6 (pod 0,8 → bez nebezpečí nekompatibility).\n• Postojové = (0,8 − 0,3) + (0,7 − 0,2) = 0,5 + 0,5 = 1,0 (nad 0,8 → rivalita o neformální mocenský status).\n• Akceptační = |0,2 + 0,4 − 0,5 − 0,9| = |−0,8| = 0,8 (přesně na hranici, kritickou hodnotu nepřekračuje)."
+      },
+      {
+        id: "V2",
+        title: "Kapacita montážní linky",
+        task: "Směna má 480 min, linka 5 pracovních míst, nejdelší úkol trvá 25 min, cesta mezi místy 0,5 min, cesta do linky 0,5 min, plán je 16 kusů za směnu. Spočítejte produkci směny a rozhodněte, zda kapacita vyhovuje. Součet všech úkolů je 90 min – určete minimální počet míst při cyklu 25 min.",
+        solution: "• Produkce směny: q_SMĚNY = (480 − [0,5 + (25 + 0,5) · (5 − 1)]) / 25 = (480 − 102,5) / 25 = 15,1 → tedy 15 ks < 16 ks (kapacita nevyhovuje).\n• Minimální počet míst: 90 / 25 = 3,6 → zaokrouhleno nahoru na 4 místa."
+      },
+      {
+        id: "V3",
+        title: "Kombinační funkce – určení zásahu",
+        task: "Pro M = H · (P2·P3 + P1·P3 + P1·P2) určete M pro stavy: a) P1=1, P2=1, P3=0, H=1; b) P1=0, P2=1, P3=0, H=1; c) P1=1, P2=1, P3=1, H=0; d) P1=1, P2=0, P3=1, H=1.",
+        solution: "a) M = 1 (přítomni dva a H=1 → manažer pasivní).\nb) M = 0 (přítomen jen jeden → zásah).\nc) M = 0 (H=0, výkon skupiny nestačí → zásah).\nd) M = 1 (přítomni dva a H=1 → pasivní)."
+      },
+      {
+        id: "V4",
+        title: "Výkonnostní odměna během roku",
+        task: "Hodnota přírůstkové práce ΔH_A je 60 000 Kč a ΔA > 0. Jaká je výše a frekvence prémie, pokud existují finanční rezervy? Co když neexistují?",
+        solution: "• S rezervami: f = 2–6× ročně a ΔH_P = (1/2 až 1/6) · 60 000 = 30 000 až 10 000 Kč (kontrola: H_A = H_P · f → 30 000·2 = 10 000·6 = 60 000 Kč).\n• Bez rezerv: f = každý měsíc (12×), formou benefitů v hodnotě 1/12 · 60 000 = 5 000 Kč."
+      },
+      {
+        id: "V5",
+        title: "Holmesův test",
+        task: "Za sledované období: smrt partnera (100 bodů), rozvod (73), ztráta zaměstnání (47) a dvakrát dovolená (13 bodů). Jaké je skóre a odolnost?",
+        solution: "100 + 73 + 47 + 2 · 13 = 246 bodů → pásmo 200–299: hraniční odolnost proti stresu. Událost, která nastala vícekrát, se násobí počtem opakování."
+      },
+      {
+        id: "V6",
+        title: "Adamsova teorie spravedlnosti",
+        task: "Pracovník dosáhl výsledku 30 000 Kč při vstupu (úsilí) 10, kolega 36 000 Kč při stejném vstupu 10. Jaký je poměr a jak na něj pracovník reaguje?",
+        solution: "Pracovník: 30 000 / 10 = 3 000; kolega: 36 000 / 10 = 3 600. Poměr pracovníka je menší než poměr kolegy → podle Adamsovy teorie demotivující (motivující je jen stejný poměr)."
+      },
+      {
+        id: "V7",
+        title: "Počet komunikačních spojení v týmu",
+        task: "Kolik komunikačních spojení existuje v týmu o 5 a o 8 členech?",
+        solution: "Vzorec: n · (n − 1) / 2.\n• Pro n = 5: 5 · 4 / 2 = 10 spojení.\n• Pro n = 8: 8 · 7 / 2 = 28 spojení."
+      },
+      {
+        id: "V8",
+        title: "Fuzzy – počet pravidel a příslušnost",
+        task: "a) Kolik pravidel má báze pro 4 vstupy se 3 hodnotami? b) Funkce MA má body [0,0], [20,1], [40,0]. Jaká je příslušnost hodnot 10, 20 a 30 k MA?",
+        solution: "a) 3⁴ = 81 pravidel.\nb) Hodnota 10 leží uprostřed vzestupné hrany → 0,5; hodnota 20 → 1; hodnota 30 uprostřed sestupné hrany → 0,5."
+      }
+    ];
+
+    const EXTRA_THEORIES = [
+      { title: "Herzbergova motivační teorie dvou faktorů", body: "Rozlišuje hygienické faktory (mzda, pracovní podmínky, jistota zaměstnání, vztahy – jejich chybění vyvolává nespokojenost, ale samotné naplnění nevede k trvalé motivaci) a motivátory (úspěch, uznání, odpovědnost, profesní růst – dlouhodobý motivační účinek)." },
+      { title: "McClellandova teorie získaných (naučených) potřeb", body: "Rozlišuje tři hlavní potřeby: potřeba výkonu/dosažení (úspěch, uznání), potřeba moci (ovlivňovat ostatní) a potřeba sounáležitosti (vztahy, patřit někam)." },
+      { title: "Skinnerova teorie zesílení", body: "Zaměřuje se na pozorovatelné chování a jeho důsledky: odměna posiluje žádoucí chování, trest oslabuje nežádoucí chování a absence odměny i trestu vede k vyhasnutí chování." },
+      { title: "Typologie osobnosti MBTI & Psychoanalytická teorie (Freud)", body: "MBTI sleduje orientaci k vnějšímu světu (extroverze × introverze), vnímání (senzitivní × intuitivní), hodnocení (strukturované × globální) a posuzování (emotivní × racionální). Freudova teorie vysvětluje chování jako dynamiku id, ega a superega." },
+      { title: "Typologie IS (TPS, PCS, OAS, KWS, MIS, DSS, ESS/EIS)", body: "Operativa: TPS (transakční), PCS (procesní/řídicí). Taktika: OAS (kancelářská automatizace), KWS (znalostní pracovní stanice), MIS (manažerský IS), DSS (podpora rozhodování). Strategie: ESS / EIS (výkonný/strategický IS). Doplňky: EDI (výměna dat s okolím), OIS (kancelářský IS)." },
+      { title: "Zdrojová optimalizace & Situační faktory (kongruence a konzistence)", body: "Zdrojová optimalizace rozvrhuje časové vytížení specialistů při paralelně prováděných úkolech pro maximalizaci přínosu při respektování kapacit. Situační faktory (stáří, velikost, technický systém, okolí) ovlivňují projektové parametry (specializace, formalizace, decentralizace aj.) – klíčem je soulad (kongruence) a vnitřní bezrozpornost (konzistence)." },
+      { title: "Organizační změna: 5 přesunů & 4 kroky postupu", body: "5 přesunů: na místo nadřízeného, na místo podřízeného, do jiné funkční oblasti o úroveň níže, asistent bývalého kolegy, odchod z organizace. 4 kroky postupu změny: přechod od celku k částem, konkretizace cílů, stanovení priorit, odstranění problémů implementace." },
+      { title: "CPM příklady (Varianta B) & Minimalizace K-mapou (Varianta KO)", body: "CPM Varianta B (A: 6d, B: 7d, C po A,B: 5d, D po B: 3d, E po A,B,D: 4d, F po A,B,D: 8d, G po A,B,D,E,F: 2d) → celková délka projektu je 20 dní, kritická cesta je B(7) → D(10) → F(18) → G(20). Varianta KO (minimalizace R = f(J1,J2,J3,J4)): pro řádky s R=1 se při změně J2 z 0 na 1 výstup nemění → proměnná J2 je nadbytečná." }
+    ];
+
+    // =========================================================================
+    // 4. STAV APLIKACE A LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'och_trainer_v2_state';
+    const THEME_KEY = 'och_trainer_theme';
+
+    let state = {
+      answers: {}, // { [questionId]: 'correct' | 'wrong' }
+      examHistory: [], // [{ date, score, total, pct, passed, topic }]
+      lastSaved: null
+    };
+
+    // Stav procvičování
+    let practiceList = [...QUESTIONS];
+    let practiceIndex = 0;
+    let practiceAnsweredCurrent = false;
+    let currentDisplayOptions = []; // [{ text, origIndex }]
+
+    // Stav chybovníku (rychlé procvičování)
+    let mistakesPracticeActive = false;
+    let mistakesPracticeIds = [];
+    let mistakesPracticeIdx = 0;
+    let mistakesAnsweredCurrent = false;
+
+    // Stav cvičného testu
+    let examSession = null; // { questions: [{ qObj, options, selectedOrigIdx }], currentIdx, timerSec, intervalId, topic }
+
+    // =========================================================================
+    // 5. POMOCNÉ FUNKCE
+    // =========================================================================
+    function formatTime24(dateObj) {
+      const d = dateObj || new Date();
+      return d.toLocaleTimeString('cs-CZ', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function formatDateTime24(isoStr) {
+      const d = new Date(isoStr);
+      const datePart = d.toLocaleDateString('cs-CZ');
+      const timePart = d.toLocaleTimeString('cs-CZ', { hour12: false, hour: '2-digit', minute: '2-digit' });
+      return `${datePart} ${timePart}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.answers = parsed.answers || {};
+          state.examHistory = Array.isArray(parsed.examHistory) ? parsed.examHistory : [];
+          state.lastSaved = parsed.lastSaved || null;
+        }
+      } catch (e) {
+        console.error('Chyba při načítání stavu:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        state.lastSaved = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSaveIndicator();
+        updateHeaderStats();
+      } catch (e) {
+        console.error('Chyba při ukládání stavu:', e);
+      }
+    }
+
+    function updateSaveIndicator() {
+      const el = document.getElementById('save-time');
+      if (state.lastSaved) {
+        el.textContent = `(${formatTime24(new Date(state.lastSaved))})`;
+      } else {
+        el.textContent = `(${formatTime24(new Date())})`;
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = QUESTIONS.length;
+      let correct = 0;
+      let wrong = 0;
+      Object.values(state.answers).forEach(v => {
+        if (v === 'correct') correct++;
+        else if (v === 'wrong') wrong++;
+      });
+      const remaining = total - correct - wrong;
+
+      document.getElementById('stat-mastered').textContent = correct;
+      document.getElementById('stat-correct').textContent = correct;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('stat-remaining').textContent = remaining;
+      document.getElementById('badge-mistakes').textContent = wrong;
+
+      document.getElementById('progress-correct').style.width = `${(correct / total) * 100}%`;
+      document.getElementById('progress-wrong').style.width = `${(wrong / total) * 100}%`;
+    }
+
+    // =========================================================================
+    // 6. SVĚTLÝ / TMAVÝ REŽIM
+    // =========================================================================
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || 'light';
+      applyTheme(saved);
+    }
+
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      if (mode === 'dark') {
+        html.classList.add('dark');
+        icon.textContent = '☀️';
+        label.textContent = 'Světlý režim';
+      } else {
+        html.classList.remove('dark');
+        icon.textContent = '🌙';
+        label.textContent = 'Tmavý režim';
+      }
+      localStorage.setItem(THEME_KEY, mode);
+    }
+
+    // =========================================================================
+    // 7. PROCVIČOVÁNÍ (TAB 1)
+    // =========================================================================
+    function populateTopicSelects() {
+      const selects = ['filter-topic', 'exam-topic', 'browser-topic'];
+      selects.forEach(id => {
+        const sel = document.getElementById(id);
+        TOPICS.forEach(t => {
+          const count = QUESTIONS.filter(q => q.topic === t).length;
+          const opt = document.createElement('option');
+          opt.value = t;
+          opt.textContent = `${t} (${count})`;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
+    function rebuildPracticeList(preserveCurrentId = null) {
+      const topicVal = document.getElementById('filter-topic').value;
+      const statusVal = document.getElementById('filter-status').value;
+      const isRandom = document.getElementById('opt-random-questions').checked;
+
+      let filtered = QUESTIONS.filter(q => {
+        if (topicVal !== 'all' && q.topic !== topicVal) return false;
+        const st = state.answers[q.id];
+        if (statusVal === 'unanswered' && st) return false;
+        if (statusVal === 'wrong' && st !== 'wrong') return false;
+        if (statusVal === 'correct' && st !== 'correct') return false;
+        return true;
+      });
+
+      if (isRandom) {
+        filtered = shuffleArray(filtered);
+      }
+
+      practiceList = filtered;
+
+      if (preserveCurrentId !== null) {
+        const foundIdx = practiceList.findIndex(q => q.id === preserveCurrentId);
+        practiceIndex = foundIdx >= 0 ? foundIdx : 0;
+      } else {
+        practiceIndex = 0;
+      }
+      practiceAnsweredCurrent = false;
+      renderPracticeCard();
+    }
+
+    function renderPracticeCard() {
+      const card = document.getElementById('practice-card');
+      if (practiceList.length === 0) {
+        card.innerHTML = `
+          <div class="text-center py-10 space-y-3">
+            <div class="text-3xl">🎉</div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Žádné otázky neodpovídají vybranému filtru</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Zkus změnit filtr tématu nebo stavu výše.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const qObj = practiceList[practiceIndex];
+      const shuffleAns = document.getElementById('opt-shuffle-answers').checked;
+      let opts = qObj.options.map((text, idx) => ({ text, origIndex: idx }));
+      if (shuffleAns && !practiceAnsweredCurrent) {
+        opts = shuffleArray(opts);
+      }
+      if (!practiceAnsweredCurrent) {
+        currentDisplayOptions = opts;
+      } else {
+        opts = currentDisplayOptions;
+      }
+
+      const prevStatus = state.answers[qObj.id];
+      const statusBadge = prevStatus === 'correct'
+        ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">✓ Zvládnuto</span>`
+        : prevStatus === 'wrong'
+          ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300">✕ V chybovníku</span>`
+          : `<span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">Nezodpovězeno</span>`;
+
+      const starBadge = qObj.starred
+        ? `<span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300" title="Otázka označená v zadání hvězdičkou jako záludná/důležitá">★ Záludná / důležitá</span>`
+        : '';
+
+      const letters = ['a', 'b', 'c', 'd'];
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+              Otázka ${practiceIndex + 1} / ${practiceList.length} (ID #${qObj.id})
+            </span>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              ${escapeHtml(qObj.topic)}
+            </span>
+            ${starBadge}
+          </div>
+          <div>${statusBadge}</div>
+        </div>
+
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug mb-5">
+          ${escapeHtml(qObj.q)}
+        </h2>
+
+        <div id="practice-options" class="space-y-2.5">
+          ${opts.map((opt, i) => `
+            <button type="button" data-disp-idx="${i}" class="practice-opt-btn option-card w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 flex items-start gap-3 cursor-pointer">
+              <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0 mt-0.5 uppercase">
+                ${letters[i]}
+              </span>
+              <span class="text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 leading-relaxed">${escapeHtml(opt.text)}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div id="practice-feedback" class="hidden mt-5 p-4 rounded-xl text-sm leading-relaxed"></div>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <button id="prev-q-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-40" ${practiceIndex === 0 ? 'disabled' : ''}>
+            ← Předchozí
+          </button>
+          <span class="hidden sm:inline text-xs text-slate-400 dark:text-slate-500">
+            Zkratky: 1–4 / A–D výběr • ← → nebo Enter posun
+          </span>
+          <button id="next-q-btn" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer disabled:opacity-40" ${practiceIndex >= practiceList.length - 1 ? 'disabled' : ''}>
+            Další →
+          </button>
+        </div>
+      `;
+
+      // Posluchače možností
+      card.querySelectorAll('.practice-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => handlePracticeSelect(Number(btn.dataset.dispIdx)));
+      });
+      document.getElementById('prev-q-btn').addEventListener('click', () => navigatePractice(-1));
+      document.getElementById('next-q-btn').addEventListener('click', () => navigatePractice(1));
+    }
+
+    function handlePracticeSelect(dispIdx) {
+      if (practiceAnsweredCurrent) return;
+      const qObj = practiceList[practiceIndex];
+      const chosen = currentDisplayOptions[dispIdx];
+      if (!chosen) return;
+
+      practiceAnsweredCurrent = true;
+      const isCorrect = chosen.origIndex === qObj.correct;
+
+      // Uložit výsledek
+      state.answers[qObj.id] = isCorrect ? 'correct' : 'wrong';
+      saveState();
+
+      // Vizuální zvýraznění
+      const btns = document.querySelectorAll('.practice-opt-btn');
+      btns.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer', 'hover:border-indigo-400', 'hover:bg-indigo-50/40');
+        const origIdx = currentDisplayOptions[idx].origIndex;
+        if (origIdx === qObj.correct) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-slate-50/70', 'dark:bg-slate-800/50');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50', 'dark:border-emerald-600');
+        } else if (idx === dispIdx && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-slate-50/70', 'dark:bg-slate-800/50');
+          btn.classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-950/50', 'dark:border-red-600');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      const fb = document.getElementById('practice-feedback');
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'mt-5 p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+        fb.innerHTML = `<div class="font-bold">✓ Správně!</div>${qObj.note ? `<div class="mt-1.5 text-emerald-800 dark:text-emerald-300"><strong>Poznámka / výpočet:</strong> ${escapeHtml(qObj.note)}</div>` : ''}`;
+      } else {
+        fb.className = 'mt-5 p-4 rounded-xl text-sm leading-relaxed bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-900 dark:text-red-200';
+        fb.innerHTML = `<div class="font-bold">✕ Chybná odpověď (přidáno do Chybovníku)</div>${qObj.note ? `<div class="mt-1.5 text-red-800 dark:text-red-300"><strong>Poznámka / výpočet:</strong> ${escapeHtml(qObj.note)}</div>` : ''}`;
+      }
+    }
+
+    function navigatePractice(delta) {
+      const next = practiceIndex + delta;
+      if (next >= 0 && next < practiceList.length) {
+        practiceIndex = next;
+        practiceAnsweredCurrent = false;
+        renderPracticeCard();
+      }
+    }
+
+    function jumpToQuestionId(id) {
+      const num = parseInt(id, 10);
+      if (isNaN(num) || num < 1 || num > QUESTIONS.length) return;
+      // Reset filtrů, aby byla otázka viditelná
+      document.getElementById('filter-topic').value = 'all';
+      document.getElementById('filter-status').value = 'all';
+      document.getElementById('opt-random-questions').checked = false;
+      rebuildPracticeList(num);
+      switchTab('practice');
+    }
+
+    // =========================================================================
+    // 8. CVIČNÝ TEST (TAB 2)
+    // =========================================================================
+    function renderExamHistory() {
+      const box = document.getElementById('exam-history-list');
+      if (state.examHistory.length === 0) {
+        box.innerHTML = `<p class="text-slate-400 dark:text-slate-500 italic">Zatím nebyl dokončen žádný cvičný test.</p>`;
+        return;
+      }
+      box.innerHTML = state.examHistory.slice(0, 8).map(item => `
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 text-xs font-bold rounded-full ${item.passed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300'}">
+              ${item.passed ? 'Splněno' : 'Nesplněno'}
+            </span>
+            <span class="font-semibold text-slate-800 dark:text-slate-100">${item.score} / ${item.total} (${item.pct} %)</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">• ${escapeHtml(item.topic)}</span>
+          </div>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${formatDateTime24(item.date)}</span>
+        </div>
+      `).join('');
+    }
+
+    function startExam() {
+      const count = parseInt(document.getElementById('exam-count').value, 10);
+      const timerMin = parseInt(document.getElementById('exam-timer').value, 10);
+      const topicVal = document.getElementById('exam-topic').value;
+      const prioritizeMistakes = document.getElementById('exam-prioritize-mistakes').checked;
+
+      let pool = QUESTIONS.filter(q => topicVal === 'all' || q.topic === topicVal);
+      let selected = [];
+
+      if (prioritizeMistakes) {
+        const mistakePool = shuffleArray(pool.filter(q => state.answers[q.id] === 'wrong'));
+        const restPool = shuffleArray(pool.filter(q => state.answers[q.id] !== 'wrong'));
+        selected = [...mistakePool, ...restPool].slice(0, Math.min(count, pool.length));
+      } else {
+        selected = shuffleArray(pool).slice(0, Math.min(count, pool.length));
+      }
+
+      if (selected.length === 0) return;
+
+      const questions = selected.map(qObj => ({
+        qObj,
+        options: shuffleArray(qObj.options.map((text, idx) => ({ text, origIndex: idx }))),
+        selectedOrigIdx: null
+      }));
+
+      if (examSession && examSession.intervalId) {
+        clearInterval(examSession.intervalId);
+      }
+
+      examSession = {
+        questions,
+        currentIdx: 0,
+        timerSec: timerMin * 60,
+        intervalId: null,
+        topic: topicVal === 'all' ? 'Všechna témata' : topicVal
+      };
+
+      document.getElementById('exam-setup').classList.add('hidden');
+      document.getElementById('exam-results').classList.add('hidden');
+      document.getElementById('exam-running').classList.remove('hidden');
+
+      const clockEl = document.getElementById('exam-clock');
+      if (timerMin > 0) {
+        clockEl.classList.remove('hidden');
+        updateExamClock();
+        examSession.intervalId = setInterval(() => {
+          examSession.timerSec--;
+          updateExamClock();
+          if (examSession.timerSec <= 0) {
+            finishExam();
+          }
+        }, 1000);
+      } else {
+        clockEl.classList.add('hidden');
+      }
+
+      renderExamQuestion();
+    }
+
+    function updateExamClock() {
+      const sec = Math.max(0, examSession.timerSec);
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      document.getElementById('exam-clock').textContent = `⏱ ${m}:${s}`;
+    }
+
+    function renderExamQuestion() {
+      const total = examSession.questions.length;
+      const idx = examSession.currentIdx;
+      const item = examSession.questions[idx];
+      const answeredCount = examSession.questions.filter(q => q.selectedOrigIdx !== null).length;
+
+      document.getElementById('exam-progress-label').textContent = `Otázka ${idx + 1} / ${total}`;
+      document.getElementById('exam-answered-label').textContent = `Zodpovězeno: ${answeredCount} / ${total}`;
+
+      // Navigátor
+      const nav = document.getElementById('exam-navigator');
+      nav.innerHTML = examSession.questions.map((q, i) => {
+        const isCurrent = i === idx;
+        const isAns = q.selectedOrigIdx !== null;
+        let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        if (isCurrent) {
+          cls = 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-300 dark:ring-indigo-800';
+        } else if (isAns) {
+          cls = 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700';
+        }
+        return `<button type="button" data-nav-idx="${i}" class="exam-nav-btn w-8 h-8 rounded-lg text-xs font-bold border transition cursor-pointer ${cls}">${i + 1}</button>`;
+      }).join('');
+
+      nav.querySelectorAll('.exam-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          examSession.currentIdx = Number(btn.dataset.navIdx);
+          renderExamQuestion();
+        });
+      });
+
+      // Karta otázky
+      const letters = ['a', 'b', 'c', 'd'];
+      const card = document.getElementById('exam-question-card');
+      card.innerHTML = `
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ID #${item.qObj.id}</span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${escapeHtml(item.qObj.topic)}</span>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug mb-5">
+          ${escapeHtml(item.qObj.q)}
+        </h3>
+        <div class="space-y-2.5">
+          ${item.options.map((opt, i) => {
+            const isSel = item.selectedOrigIdx === opt.origIndex;
+            const selCls = isSel
+              ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 dark:border-indigo-500 ring-1 ring-indigo-600'
+              : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-300';
+            return `
+              <button type="button" data-orig-idx="${opt.origIndex}" class="exam-opt-btn option-card w-full text-left p-3.5 sm:p-4 rounded-xl border flex items-start gap-3 cursor-pointer ${selCls}">
+                <span class="w-6 h-6 rounded-lg ${isSel ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600'} border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 uppercase">
+                  ${letters[i]}
+                </span>
+                <span class="text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 leading-relaxed">${escapeHtml(opt.text)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <button id="exam-prev-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-40" ${idx === 0 ? 'disabled' : ''}>
+            ← Předchozí
+          </button>
+          <button id="exam-next-btn" type="button" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer disabled:opacity-40" ${idx >= total - 1 ? 'disabled' : ''}>
+            Další →
+          </button>
+        </div>
+      `;
+
+      card.querySelectorAll('.exam-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          item.selectedOrigIdx = Number(btn.dataset.origIdx);
+          renderExamQuestion();
+        });
+      });
+
+      document.getElementById('exam-prev-btn').addEventListener('click', () => {
+        if (examSession.currentIdx > 0) {
+          examSession.currentIdx--;
+          renderExamQuestion();
+        }
+      });
+      document.getElementById('exam-next-btn').addEventListener('click', () => {
+        if (examSession.currentIdx < total - 1) {
+          examSession.currentIdx++;
+          renderExamQuestion();
+        }
+      });
+    }
+
+    function finishExam() {
+      if (!examSession) return;
+      if (examSession.intervalId) {
+        clearInterval(examSession.intervalId);
+        examSession.intervalId = null;
+      }
+
+      const total = examSession.questions.length;
+      let score = 0;
+      const wrongIds = [];
+
+      examSession.questions.forEach(item => {
+        if (item.selectedOrigIdx === item.qObj.correct) {
+          score++;
+        } else {
+          wrongIds.push(item.qObj.id);
+        }
+      });
+
+      const pct = Math.round((score / total) * 100);
+      const passed = pct >= 60;
+
+      // Uložit do historie
+      state.examHistory.unshift({
+        date: new Date().toISOString(),
+        score,
+        total,
+        pct,
+        passed,
+        topic: examSession.topic
+      });
+      if (state.examHistory.length > 20) state.examHistory.pop();
+      saveState();
+      renderExamHistory();
+
+      document.getElementById('exam-running').classList.add('hidden');
+      const resBox = document.getElementById('exam-results');
+      resBox.classList.remove('hidden');
+
+      resBox.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 text-center space-y-4">
+          <div class="inline-flex items-center px-3.5 py-1 rounded-full text-sm font-bold ${passed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300'}">
+            ${passed ? '✓ Splněno (≥ 60 %)' : '✕ Nesplněno (< 60 %)'}
+          </div>
+          <div class="text-4xl font-extrabold text-slate-900 dark:text-white">${pct} %</div>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Správně zodpovězeno <strong>${score}</strong> z <strong>${total}</strong> otázek.</p>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            ${wrongIds.length > 0 ? `
+              <button id="save-exam-mistakes-btn" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition cursor-pointer">
+                Uložit chyby (${wrongIds.length}) do Chybovníku
+              </button>
+            ` : ''}
+            <button id="new-exam-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+              Nový cvičný test
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white px-1">Podrobný přehled odpovědí</h3>
+          ${examSession.questions.map((item, i) => {
+            const isOk = item.selectedOrigIdx === item.qObj.correct;
+            const userText = item.selectedOrigIdx !== null ? item.qObj.options[item.selectedOrigIdx] : 'Nezodpovězeno';
+            const correctText = item.qObj.options[item.qObj.correct];
+            return `
+              <div class="bg-white dark:bg-slate-900 border ${isOk ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-red-200 dark:border-red-900/60'} rounded-2xl p-4 sm:p-5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-500 dark:text-slate-400">#${i + 1} (ID #${item.qObj.id}) • ${escapeHtml(item.qObj.topic)}</span>
+                  <span class="text-xs font-bold ${isOk ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">${isOk ? '✓ Správně' : '✕ Chybně'}</span>
+                </div>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(item.qObj.q)}</div>
+                <div class="text-xs sm:text-sm space-y-1 pt-1">
+                  <div class="${isOk ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
+                    <strong>Tvoje odpověď:</strong> ${escapeHtml(userText)}
+                  </div>
+                  ${!isOk ? `<div class="text-emerald-700 dark:text-emerald-300"><strong>Správná odpověď:</strong> ${escapeHtml(correctText)}</div>` : ''}
+                  ${item.qObj.note ? `<div class="text-slate-600 dark:text-slate-400 pt-1"><strong>Poznámka:</strong> ${escapeHtml(item.qObj.note)}</div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const saveBtn = document.getElementById('save-exam-mistakes-btn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          wrongIds.forEach(id => { state.answers[id] = 'wrong'; });
+          saveState();
+          saveBtn.textContent = '✓ Chyby uloženy do Chybovníku';
+          saveBtn.disabled = true;
+          saveBtn.classList.add('opacity-60');
+        });
+      }
+
+      document.getElementById('new-exam-btn').addEventListener('click', () => {
+        resBox.classList.add('hidden');
+        document.getElementById('exam-setup').classList.remove('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 9. CHYBOVNÍK (TAB 3)
+    // =========================================================================
+    function getMistakeQuestions() {
+      return QUESTIONS.filter(q => state.answers[q.id] === 'wrong');
+    }
+
+    function renderMistakesTab() {
+      const mistakes = getMistakeQuestions();
+      const practiceBtn = document.getElementById('practice-mistakes-btn');
+      practiceBtn.disabled = mistakes.length === 0;
+
+      const listEl = document.getElementById('mistakes-list');
+      if (mistakes.length === 0) {
+        document.getElementById('mistakes-practice-box').classList.add('hidden');
+        mistakesPracticeActive = false;
+        listEl.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-2">
+            <div class="text-3xl">✨</div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Chybovník je prázdný!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Nemáš žádné chybné otázky k procvičování.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = mistakes.map(q => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300">ID #${q.id}</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(q.topic)}</span>
+            </div>
+            <button type="button" data-mark-ok="${q.id}" class="mark-ok-btn text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">
+              ✓ Označit jako zvládnuté
+            </button>
+          </div>
+          <div class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">${escapeHtml(q.q)}</div>
+          <details class="group pt-1">
+            <summary class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer select-none">Zobrazit správnou odpověď</summary>
+            <div class="mt-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-sm text-emerald-900 dark:text-emerald-200">
+              <strong>Správná odpověď:</strong> ${escapeHtml(q.options[q.correct])}
+              ${q.note ? `<div class="mt-1 text-xs text-emerald-700 dark:text-emerald-300">${escapeHtml(q.note)}</div>` : ''}
+            </div>
+          </details>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.mark-ok-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.markOk);
+          state.answers[id] = 'correct';
+          saveState();
+          renderMistakesTab();
+        });
+      });
+    }
+
+    function startMistakesPractice() {
+      const mistakes = getMistakeQuestions();
+      if (mistakes.length === 0) return;
+      mistakesPracticeActive = true;
+      mistakesPracticeIds = shuffleArray(mistakes.map(q => q.id));
+      mistakesPracticeIdx = 0;
+      mistakesAnsweredCurrent = false;
+      renderMistakesPracticeBox();
+    }
+
+    function renderMistakesPracticeBox() {
+      const box = document.getElementById('mistakes-practice-box');
+      if (!mistakesPracticeActive || mistakesPracticeIds.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      const qId = mistakesPracticeIds[mistakesPracticeIdx];
+      const qObj = QUESTIONS.find(q => q.id === qId);
+      const opts = shuffleArray(qObj.options.map((text, idx) => ({ text, origIndex: idx })));
+      const letters = ['a', 'b', 'c', 'd'];
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">
+            Procvičování chybovníku: ${mistakesPracticeIdx + 1} / ${mistakesPracticeIds.length} (ID #${qObj.id})
+          </span>
+          <button id="close-mistakes-practice" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer">
+            ✕ Zavřít
+          </button>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(qObj.q)}</h3>
+        <div class="space-y-2">
+          ${opts.map((o, i) => `
+            <button type="button" data-orig="${o.origIndex}" class="mp-opt-btn w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-400 flex items-start gap-3 cursor-pointer">
+              <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold flex items-center justify-center shrink-0 uppercase">${letters[i]}</span>
+              <span class="text-sm text-slate-800 dark:text-slate-100">${escapeHtml(o.text)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="mp-feedback" class="hidden p-3.5 rounded-xl text-sm"></div>
+        <div class="flex justify-end">
+          <button id="mp-next-btn" type="button" class="hidden px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer">
+            Další chyba →
+          </button>
+        </div>
+      `;
+
+      document.getElementById('close-mistakes-practice').addEventListener('click', () => {
+        mistakesPracticeActive = false;
+        box.classList.add('hidden');
+      });
+
+      box.querySelectorAll('.mp-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (mistakesAnsweredCurrent) return;
+          mistakesAnsweredCurrent = true;
+          const chosenOrig = Number(btn.dataset.orig);
+          const isOk = chosenOrig === qObj.correct;
+
+          box.querySelectorAll('.mp-opt-btn').forEach(b => {
+            b.disabled = true;
+            const oIdx = Number(b.dataset.orig);
+            if (oIdx === qObj.correct) {
+              b.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50');
+            } else if (b === btn && !isOk) {
+              b.classList.add('border-red-500', 'bg-red-50', 'dark:bg-red-950/50');
+            }
+          });
+
+          const fb = document.getElementById('mp-feedback');
+          fb.classList.remove('hidden');
+          if (isOk) {
+            state.answers[qObj.id] = 'correct';
+            saveState();
+            fb.className = 'p-3.5 rounded-xl text-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
+            fb.innerHTML = `<strong>✓ Výborně!</strong> Otázka byla automaticky označena jako zvládnutá a odstraněna z chybovníku.`;
+            renderMistakesTab();
+          } else {
+            fb.className = 'p-3.5 rounded-xl text-sm bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200';
+            fb.innerHTML = `<strong>✕ Stále chybně.</strong> Otázka zůstává v chybovníku.`;
+          }
+
+          const nextBtn = document.getElementById('mp-next-btn');
+          nextBtn.classList.remove('hidden');
+          nextBtn.textContent = mistakesPracticeIdx < mistakesPracticeIds.length - 1 ? 'Další chyba →' : 'Dokončit';
+          nextBtn.onclick = () => {
+            if (mistakesPracticeIdx < mistakesPracticeIds.length - 1) {
+              mistakesPracticeIdx++;
+              mistakesAnsweredCurrent = false;
+              renderMistakesPracticeBox();
+            } else {
+              mistakesPracticeActive = false;
+              box.classList.add('hidden');
+              renderMistakesTab();
+            }
+          };
+        });
+      });
+    }
+
+    // =========================================================================
+    // 10. PROHLÍŽEČ & TAHÁK (TAB 4)
+    // =========================================================================
+    function renderBrowserMcq() {
+      const query = document.getElementById('browser-search').value.trim().toLowerCase();
+      const topicVal = document.getElementById('browser-topic').value;
+      const statusVal = document.getElementById('browser-status').value;
+      const hideAns = document.getElementById('browser-hide-answers').checked;
+
+      const filtered = QUESTIONS.filter(q => {
+        if (topicVal !== 'all' && q.topic !== topicVal) return false;
+        const st = state.answers[q.id];
+        if (statusVal === 'wrong' && st !== 'wrong') return false;
+        if (statusVal === 'correct' && st !== 'correct') return false;
+        if (statusVal === 'unanswered' && st) return false;
+        if (query) {
+          const hay = (q.q + ' ' + q.options.join(' ') + ' ' + (q.note || '') + ' #' + q.id).toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('browser-count').textContent = `Zobrazeno ${filtered.length} z ${QUESTIONS.length} otázek`;
+
+      const letters = ['a', 'b', 'c', 'd'];
+      const list = document.getElementById('browser-mcq-list');
+      list.innerHTML = filtered.map(q => {
+        const st = state.answers[q.id];
+        const stBadge = st === 'correct'
+          ? '<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">✓ Zvládnuto</span>'
+          : st === 'wrong'
+            ? '<span class="text-xs font-bold text-red-600 dark:text-red-400">✕ Chyba</span>'
+            : '';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">ID #${q.id}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(q.topic)}</span>
+                ${q.starred ? '<span class="text-xs font-semibold text-amber-600 dark:text-amber-400">★ Záludná</span>' : ''}
+                ${stBadge}
+              </div>
+              <button type="button" data-jump="${q.id}" class="browser-jump-btn text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                Procvičit od této →
+              </button>
+            </div>
+            <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(q.q)}</div>
+            <div class="space-y-1.5 text-sm">
+              ${q.options.map((opt, idx) => {
+                const isCorr = idx === q.correct;
+                const cls = (!hideAns && isCorr)
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-semibold'
+                  : 'text-slate-700 dark:text-slate-300';
+                return `<div class="px-3 py-1.5 rounded-lg ${cls}"><span class="font-mono text-xs mr-1.5 opacity-70">${letters[idx]})</span>${escapeHtml(opt)}</div>`;
+              }).join('')}
+            </div>
+            ${(!hideAns && q.note) ? `<div class="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 rounded-lg"><strong>Poznámka:</strong> ${escapeHtml(q.note)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.browser-jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => jumpToQuestionId(btn.dataset.jump));
+      });
+    }
+
+    let openAllExpanded = false;
+    function renderOpenQuestions() {
+      const query = document.getElementById('open-search').value.trim().toLowerCase();
+      const container = document.getElementById('open-questions-list');
+
+      const html = OPEN_GROUPS.map(group => {
+        const matched = group.items.filter(it => !query || (it.q + ' ' + it.a + ' ' + group.title).toLowerCase().includes(query));
+        if (matched.length === 0) return '';
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">
+              ${escapeHtml(group.title)}
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${matched.map(it => `
+                <details class="p-4 sm:px-5" ${openAllExpanded ? 'open' : ''}>
+                  <summary class="text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer select-none hover:text-indigo-600 dark:hover:text-indigo-400">
+                    ${escapeHtml(it.q)}
+                  </summary>
+                  <div class="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-3 border-l-2 border-indigo-500">
+                    ${escapeHtml(it.a)}
+                  </div>
+                </details>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html || `<p class="text-center text-sm text-slate-500 py-8">Žádné otevřené otázky neodpovídají hledání.</p>`;
+    }
+
+    function renderCalcAndTheories() {
+      const calcEl = document.getElementById('calc-problems-list');
+      calcEl.innerHTML = CALC_PROBLEMS.map(p => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">${p.id}</span>
+            <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(p.title)}</h4>
+          </div>
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(p.task)}</p>
+          <details class="pt-1">
+            <summary class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer select-none">Zobrazit krok-za-krokem řešení</summary>
+            <div class="mt-2 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-line font-mono text-xs sm:text-sm leading-relaxed">
+              ${escapeHtml(p.solution)}
+            </div>
+          </details>
+        </div>
+      `).join('');
+
+      const extraEl = document.getElementById('extra-theories-list');
+      extraEl.innerHTML = EXTRA_THEORIES.map(t => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-4 sm:p-5 space-y-1.5">
+          <h4 class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(t.title)}</h4>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(t.body)}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. PŘEPÍNÁNÍ ZÁLOŽEK A KLÁVESOVÉ ZKRATKY
+    // =========================================================================
+    let activeTab = 'practice';
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isAct = btn.dataset.tab === tabName;
+        if (isAct) {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer flex items-center gap-2 bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer flex items-center gap-2 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800';
+        }
+      });
+
+      if (tabName === 'mistakes') renderMistakesTab();
+      if (tabName === 'browser') renderBrowserMcq();
+      if (tabName === 'exam') renderExamHistory();
+    }
+
+    function switchSubtab(subName) {
+      document.querySelectorAll('.subtab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`subtab-${subName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        const isAct = btn.dataset.subtab === subName;
+        if (isAct) {
+          btn.className = 'subtab-btn flex-1 min-w-[140px] px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 transition cursor-pointer';
+        } else {
+          btn.className = 'subtab-btn flex-1 min-w-[140px] px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer';
+        }
+      });
+    }
+
+    // Klávesové zkratky pro Procvičování
+    document.addEventListener('keydown', (e) => {
+      if (activeTab !== 'practice') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      const key = e.key.toLowerCase();
+      if (['1', '2', '3', '4'].includes(key)) {
+        handlePracticeSelect(Number(key) - 1);
+      } else if (['a', 'b', 'c', 'd'].includes(key)) {
+        handlePracticeSelect(['a', 'b', 'c', 'd'].indexOf(key));
+      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+        e.preventDefault();
+        navigatePractice(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigatePractice(-1);
+      }
+    });
+
+    // =========================================================================
+    // 12. INICIALIZACE
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadState();
+      populateTopicSelects();
+      updateSaveIndicator();
+      updateHeaderStats();
+
+      // Téma
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+
+      // Reset modal
+      const modal = document.getElementById('reset-modal');
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        state = { answers: {}, examHistory: [], lastSaved: new Date().toISOString() };
+        saveState();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        rebuildPracticeList();
+        renderMistakesTab();
+        renderBrowserMcq();
+        renderExamHistory();
+      });
+
+      // Hlavní záložky
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Podzáložky prohlížeče
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchSubtab(btn.dataset.subtab));
+      });
+
+      // Ovládání procvičování
+      document.getElementById('opt-shuffle-answers').addEventListener('change', () => renderPracticeCard());
+      document.getElementById('opt-random-questions').addEventListener('change', () => rebuildPracticeList());
+      document.getElementById('filter-topic').addEventListener('change', () => rebuildPracticeList());
+      document.getElementById('filter-status').addEventListener('change', () => rebuildPracticeList());
+      document.getElementById('jump-btn').addEventListener('click', () => {
+        jumpToQuestionId(document.getElementById('jump-input').value);
+      });
+      document.getElementById('jump-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') jumpToQuestionId(e.target.value);
+      });
+
+      // Cvičný test
+      document.getElementById('start-exam-btn').addEventListener('click', startExam);
+      document.getElementById('finish-exam-btn').addEventListener('click', finishExam);
+
+      // Chybovník
+      document.getElementById('practice-mistakes-btn').addEventListener('click', startMistakesPractice);
+
+      // Prohlížeč
+      document.getElementById('browser-search').addEventListener('input', renderBrowserMcq);
+      document.getElementById('browser-topic').addEventListener('change', renderBrowserMcq);
+      document.getElementById('browser-status').addEventListener('change', renderBrowserMcq);
+      document.getElementById('browser-hide-answers').addEventListener('change', renderBrowserMcq);
+
+      // Otevřené otázky
+      document.getElementById('open-search').addEventListener('input', renderOpenQuestions);
+      document.getElementById('open-toggle-all').addEventListener('click', () => {
+        openAllExpanded = !openAllExpanded;
+        document.getElementById('open-toggle-all').textContent = openAllExpanded ? 'Skrýt všechny odpovědi' : 'Zobrazit všechny odpovědi';
+        renderOpenQuestions();
+      });
+
+      // První vykreslení
+      rebuildPracticeList();
+      renderOpenQuestions();
+      renderCalcAndTheories();
+      renderExamHistory();
+    });
+  </script>
+</body>
+</html>

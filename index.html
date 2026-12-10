@@ -1682,25 +1682,6 @@
       });
     }
 
-    // Klávesové zkratky pro Procvičování
-    document.addEventListener('keydown', (e) => {
-      if (activeTab !== 'practice') return;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-
-      const key = e.key.toLowerCase();
-      if (['1', '2', '3', '4'].includes(key)) {
-        handlePracticeSelect(Number(key) - 1);
-      } else if (['a', 'b', 'c', 'd'].includes(key)) {
-        handlePracticeSelect(['a', 'b', 'c', 'd'].indexOf(key));
-      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
-        e.preventDefault();
-        navigatePractice(1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        navigatePractice(-1);
-      }
-    });
-
     // =========================================================================
     // 12. INICIALIZACE
     // =========================================================================
